@@ -12,6 +12,9 @@ Redesain [surabaya-vkool.com](https://surabaya-vkool.com/) berdasarkan audit UI/
 | `/produk/` | Semua produk: filter tingkat gelap + tabel perbandingan yang bisa diurutkan |
 | `/v-kool-70/`, `/v-kool-40/`, `/v-kool-30/`, `/v-kool-x15/`, `/v-kool-vip/`, `/v-kool-10/`, `/v-kool-x05/` | Detail produk: spesifikasi, slider simulasi dengan/tanpa film, keunggulan, perbandingan seri terdekat |
 | `/diamond/` | V12 Diamond & Diamond Plus |
+| `/ppf/` | Paint Protection Film: 6 teknologi (Aqua-Coat, Tru-Heal, dll.), tabel hasil uji ASTM/SAE, proses pemasangan |
+| `/coating/` | Nano Ceramic Coating VProTec: diagram dengan/tanpa coating, 7 manfaat, proses |
+| `/kaca-film-arsitektur/` | Kaca film gedung & rumah (iQUE by V-KOOL): simulator jendela, manfaat, studi kasus apartemen, proses survei |
 | `/contact/` | Saluran kontak, form → WhatsApp (pilih marketing & tanggal datang), alamat, peta on-demand |
 
 URL produk dan kontak sama dengan situs lama, jadi peringkat SEO tidak hilang. URL lama lain diarahkan lewat `_redirects` (301).
@@ -21,7 +24,8 @@ URL produk dan kontak sama dengan situs lama, jadi peringkat SEO tidak hilang. U
 ```
 data/site.json        Info bisnis: nomor WA, tim marketing, alamat, jam buka, sosial, promo
 data/products.json    Data produk (spesifikasi VLT/TSER/VLR/UV, deskripsi, keunggulan)
-scripts/build.mjs     Generator: membuat halaman produk, /produk/, /diamond/, /contact/
+data/services.json    Data layanan (PPF, coating, kaca film gedung)
+scripts/build.mjs     Generator: membuat halaman produk, layanan, /produk/, /diamond/, /contact/
                       dan menyinkronkan header/footer/kartu produk di index.html
 index.html            Beranda (bagian di antara <!-- build:x --> diisi otomatis)
 assets/css/styles.css Design tokens + komponen
@@ -49,6 +53,7 @@ lalu buka http://localhost:8000.
 - **Ganti promo:** ubah `promo` di `data/site.json` (ganti juga `id` supaya bar pengumuman muncul lagi bagi pengunjung yang pernah menutupnya). Teks bar pengumuman ada di fungsi `header()` di `scripts/build.mjs`.
 - **Jam operasional:** isi `hours` di `data/site.json`. Data ini otomatis tampil di halaman kontak dan di schema `openingHours`.
 - **Tambah/ubah produk:** edit `data/products.json` lalu build. Kartu di beranda, halaman detail, tabel, footer, dan form kontak ikut terbarui.
+- **Layanan:** edit `data/services.json`. Tombol "Isi form penawaran" membuka `/contact/?layanan=<key>` dengan pilihan layanan yang sudah terisi.
 - **Nomor WhatsApp utama:** `whatsapp` di `data/site.json` dan `WA_NUMBER` di `assets/js/main.js`.
 
 ## Prinsip

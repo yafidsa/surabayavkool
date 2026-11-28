@@ -212,3 +212,26 @@ Peluang konten SEO lokal: halaman per layanan ("kaca film mobil Surabaya", "kaca
 | `/contact/` | Tiga saluran (WhatsApp sebagai yang utama, telepon, email), **form → WhatsApp** dengan pilihan produk, tanggal rencana datang, dan marketing tujuan, alamat + rute, jam operasional (dari `data/site.json`), tim marketing dengan nomor lengkap, media sosial, serta **peta Google yang dimuat hanya saat diminta** (hemat data dan privasi). JSON-LD `ContactPage` dengan `ContactPoint` per marketing. |
 
 Semua halaman sudah diverifikasi di desktop (1440px), iPhone 13, dan lebar 320–768px. Hasilnya: tanpa error JavaScript, tanpa link internal rusak, tanpa scroll horizontal, kontras AA, satu H1 per halaman, dan JSON-LD valid.
+
+---
+
+## Fase 3: halaman layanan
+
+### Masalah di halaman lama
+- **`/ppf/`**: tabel hasil uji performa berupa **gambar**, sehingga tidak terbaca mesin pencari maupun pembaca layar. Ada sisa teks hukum dari materi brand ("© 2018… Jaguar image is used with permission…"), dan bahasa Inggris dicampur ("Performance Properties", "is engineered to provide…"). Bagian proses instalasi hanya berupa video.
+- **`/coating/`**: judul "Coating By" terpotong (logo VProTec dipakai sebagai bagian kalimat). Manfaatnya bagus tapi tampil sebagai daftar polos.
+- **`/kaca-film-arsitektur/`**: menu "Bangunan" di situs lama memakai `href="#"`, jadi halaman ini hampir tidak bisa ditemukan dari navigasi. Selain itu tidak ada foto proyek gedung dan videonya berat.
+
+### Solusi
+| Halaman | Yang dibuat |
+|---|---|
+| `/ppf/` | Hero dengan foto pemasangan asli, 6 teknologi dengan ikon (Aqua-Coat, Tru-Heal, Stain Shield, Solvent-Guard, Colour-Protect, Opti-Clear), **tabel uji performa sebagai HTML** (diterjemahkan ke Bahasa Indonesia, standar ASTM/SAE tetap dicantumkan), dan 4 langkah pengerjaan. |
+| `/coating/` | Hero foto coating bay asli + logo VProTec, diagram **tanpa vs dengan coating**, 7 manfaat dalam bentuk checklist, dan proses pengerjaan. |
+| `/kaca-film-arsitektur/` | **Simulator jendela** dengan/tanpa V-KOOL 70 sebagai pengganti foto yang belum tersedia, logo iQUE, 4 manfaat, studi kasus apartemen V-KOOL 70, jenis bangunan yang cocok, dan proses yang diawali survei. |
+
+Semua halaman layanan punya CTA WhatsApp dengan pesan sesuai layanan, tombol "Isi form penawaran" yang membuka form kontak dengan layanan sudah terpilih, tautan ke layanan lain, JSON-LD `Service` + `BreadcrumbList`, dan footer dengan kolom Layanan. URL lama (`/ppf/`, `/coating/`, `/kaca-film-arsitektur/`) tetap dipakai.
+
+**Perlu dari pemilik bisnis:**
+- Foto proyek kaca film gedung asli, untuk menggantikan simulator.
+- Konfirmasi langkah pengerjaan PPF dan coating. Langkah ini disusun dari praktik umum karena situs lama hanya menampilkan video.
+- Pilihan paket atau area PPF (full body, front, dll.), bila ada.

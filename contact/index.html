@@ -111,7 +111,7 @@
 
     <section class="section section--raised" aria-labelledby="form-title">
       <div class="container contact">
-        <form class="wa-form" data-wa-form novalidate>
+        <form class="wa-form" id="minta-penawaran" data-wa-form novalidate>
           <h2 id="form-title" class="h3">Minta penawaran</h2>
           <p class="wa-form__hint">Isi singkat, lalu pesan Anda terbuka di WhatsApp. Tidak perlu daftar, tidak ada data yang kami simpan di situs.</p>
           <div class="field">
@@ -123,11 +123,11 @@
             <div class="field">
               <label for="f-layanan">Layanan</label>
               <select id="f-layanan" name="layanan">
-                <option>Kaca film mobil</option>
-                <option>Kaca film gedung / rumah</option>
-                <option>Paint Protection Film (PPF)</option>
-                <option>Coating</option>
-                <option>Belum tahu, butuh saran</option>
+                <option value="mobil">Kaca film mobil</option>
+                <option value="gedung">Kaca film gedung / rumah</option>
+                <option value="ppf">Paint Protection Film (PPF)</option>
+                <option value="coating">Nano Ceramic Coating</option>
+                <option value="saran">Belum tahu, butuh saran</option>
               </select>
             </div>
             <div class="field">
@@ -245,18 +245,25 @@
           <li><a href="../diamond/">V12 Diamond Series</a></li>
         </ul>
       </nav>
-      <nav aria-label="Navigasi info">
-        <h2 class="footer__title">Info</h2>
+      <nav aria-label="Navigasi layanan">
+        <h2 class="footer__title">Layanan</h2>
         <ul>
-          <li><a href="../#layanan">Layanan</a></li>
-          <li><a href="../produk/">Bandingkan produk</a></li>
-          <li><a href="../#promo">Promo</a></li>
-          <li><a href="../#faq">FAQ</a></li>
-          <li><a href="../contact/">Kontak &amp; lokasi</a></li>
+          <li><a href="../produk/">Kaca film mobil</a></li>
+          <li><a href="../ppf/">Paint Protection Film</a></li>
+          <li><a href="../coating/">Nano Ceramic Coating</a></li>
+          <li><a href="../kaca-film-arsitektur/">Kaca Film Gedung</a></li>
         </ul>
       </nav>
       <div>
-        <h2 class="footer__title">Ikuti kami</h2>
+        <nav aria-label="Navigasi info">
+          <h2 class="footer__title">Info</h2>
+          <ul>
+            <li><a href="../#promo">Promo</a></li>
+            <li><a href="../#faq">FAQ</a></li>
+            <li><a href="../contact/">Kontak &amp; lokasi</a></li>
+          </ul>
+        </nav>
+        <h2 class="footer__title footer__title--spaced">Ikuti kami</h2>
         <ul class="social">
           <li><a href="https://www.instagram.com/surabaya.vkool" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.tiktok.com/@surabaya.vkool" target="_blank" rel="noopener">TikTok</a></li>

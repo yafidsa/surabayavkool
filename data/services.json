@@ -1,0 +1,136 @@
+[
+  {
+    "slug": "ppf",
+    "key": "ppf",
+    "name": "Paint Protection Film",
+    "short": "PPF",
+    "kicker": "PPF · Perlindungan cat",
+    "title": "Paint Protection Film V-KOOL",
+    "lead": "Solusi untuk menjaga cat mobil tetap mulus, terhindar dari goresan kecil dan kerusakan akibat cuaca. Cocok untuk Anda yang ingin mobil selalu terlihat seperti baru.",
+    "meta": {
+      "title": "PPF Mobil V-KOOL Surabaya | Paint Protection Film",
+      "description": "Paint Protection Film V-KOOL: lindungi cat dari baret, kerikil, noda, dan bahan kimia. Self-healing & hidrofobik. Pasang di dealer resmi V-KOOL Surabaya."
+    },
+    "hero": { "type": "image", "src": "svc-ppf", "widths": [600, 1000], "w": 1000, "h": 665, "alt": "Teknisi memasang paint protection film transparan pada kap mobil merah" },
+    "intro": {
+      "kicker": "Investasi jangka panjang",
+      "title": "PPF premium untuk gaya hidup premium",
+      "text": "Paint Protection Film V-KOOL bukan sekadar pelindung cat. Lapisannya transparan, jernih, dan memberi efek kilau ekstra, sekaligus melindungi dari baret, noda, dan paparan sinar matahari, sehingga nilai dan penampilan mobil tetap terjaga.",
+      "image": { "src": "ppf-vkool-560.webp", "w": 560, "h": 315, "alt": "Mobil hitam berlapis V-KOOL PPF" }
+    },
+    "featuresTitle": "Enam lapis perlindungan dalam satu film",
+    "features": [
+      { "icon": "ico-ppf-aqua-coat", "title": "Aqua-Coat™ hydrophobic", "text": "Teknologi hidrofobik membuat air, debu, dan lumpur sulit menempel. Mobil lebih lama kinclong." },
+      { "icon": "ico-ppf-tru-heal", "title": "Tru-Heal Technology", "text": "Lapisan pelindung pintar yang menghilangkan goresan kecil secara otomatis. Cat tetap mulus." },
+      { "icon": "ico-ppf-stain-shield", "title": "Stain Shield", "text": "Mencegah noda menempel dan menjaga warna cat tetap memukau setiap saat." },
+      { "icon": "ico-ppf-solvent", "title": "Solvent-Guard", "text": "Tameng dari cairan berbahan kimia, alkohol, hingga zat korosif." },
+      { "icon": "ico-ppf-colour", "title": "Colour-Protect", "text": "Cat tetap cerah seperti baru keluar showroom, tahan panas UV, air, dan cuaca ekstrem." },
+      { "icon": "ico-ppf-opti", "title": "Opti-Clear", "text": "Kilau cat yang bening dan memantulkan cahaya seperti cermin." }
+    ],
+    "performance": {
+      "title": "Hasil uji performa",
+      "note": "Uji performa dilakukan dengan prosedur standar. V-KOOL Paint Protection Film memenuhi atau melampaui nilai spesifikasi minimum yang tercantum.",
+      "columns": ["Properti", "Alat / metode uji", "Hasil", "Standar"],
+      "rows": [
+        ["Ketebalan produk", "Total 7,5 mil", "189,4 mikron", "–"],
+        ["Ketahanan kimia", "Isopropyl alcohol", "Tidak ada efek merusak", "ASTM D7244, ASTM D6279"],
+        ["Ketahanan kimia", "Heptane / hexane / toluene", "Tidak ada efek merusak", "ASTM D7244, ASTM D6279"],
+        ["Ketahanan cuaca", "QUV 2500 jam", "Tidak ada efek merusak", "ASTM G153"],
+        ["Ketahanan cuaca", "Xenon 2500 jam", "Tidak ada efek merusak", "SAE J1960"],
+        ["Ketahanan cuaca", "Xenon 2500 jam", "Tidak ada efek merusak", "ASTM G155"],
+        ["Ketahanan noda", "Oli transmisi, antifreeze, cairan wiper, oli bekas, saus tomat, mustard", "Tahan (resilient)", "ASTM E313-98"],
+        ["Ketahanan kerikil", "SAE J400 Gravelometer", "Lulus", "Kerikil jalan 3/8\"–5/8\" mesh"]
+      ]
+    },
+    "steps": [
+      { "title": "Konsultasi", "text": "Cek kondisi cat dan tentukan area yang ingin dilindungi." },
+      { "title": "Persiapan permukaan", "text": "Cat dibersihkan menyeluruh agar film menempel sempurna." },
+      { "title": "Pemasangan", "text": "Film dipasang presisi mengikuti lekuk bodi oleh teknisi berpengalaman." },
+      { "title": "Pemeriksaan hasil", "text": "Hasil dicek bersama Anda sebelum mobil diserahkan." }
+    ],
+    "cta": { "wa": "Halo, saya ingin tanya harga dan pilihan area PPF V-KOOL untuk mobil saya.", "label": "Tanya harga PPF" }
+  },
+  {
+    "slug": "coating",
+    "key": "coating",
+    "name": "Nano Ceramic Coating",
+    "short": "Coating",
+    "kicker": "Coating · VProTec Nano Fusion Technology",
+    "title": "Nano Ceramic Coating VProTec",
+    "lead": "VProTec menutup pori-pori cat dan membentuk lapisan pelindung yang lentur dan kuat. Lapisan ini meredam tekanan dan getaran, sehingga cat tidak mudah rusak atau retak, bahkan setelah bertahun-tahun pemakaian.",
+    "meta": {
+      "title": "Nano Ceramic Coating Mobil Surabaya | VProTec",
+      "description": "Nano Ceramic Coating VProTec: cat lebih kilap, hidrofobik, mudah dibersihkan, dan terlindung dari panas, hujan, jamur, getah. Di V-KOOL Kedungsari Surabaya."
+    },
+    "hero": { "type": "image", "src": "studio-coating-bay", "widths": [600, 1000], "w": 1000, "h": 1333, "alt": "Mobil sport di area coating bay workshop V-KOOL Kedungsari", "portrait": true },
+    "logo": { "src": "logo-vprotec.webp", "w": 578, "h": 98, "alt": "VProTec Nano Fusion Technology" },
+    "compare": {
+      "title": "Apa bedanya cat yang di-coating?",
+      "items": [
+        { "src": "coat-uncoated.webp", "label": "Tanpa coating", "text": "Kotoran dan polutan mengendap di pori-pori cat." },
+        { "src": "coat-coated.webp", "label": "Dengan coating", "text": "Kotoran dan polutan tidak bisa menembus pori-pori cat." }
+      ]
+    },
+    "intro": {
+      "kicker": "Warna tetap cerah",
+      "title": "Cat tidak menua sebelum waktunya",
+      "text": "Cat mobil bisa terlihat tua lebih cepat kalau terus terkena panas dan hujan. VProTec menjaga warna tetap cerah dan clear coat tidak mudah rusak, sehingga mobil tetap bersih dan berkilau."
+    },
+    "featuresTitle": "Manfaat utama",
+    "checklist": [
+      "Efek hydrophobic dan oleophobic: air dan minyak tidak menempel",
+      "Ekstra kilap yang meningkatkan estetika cat",
+      "Permukaan lebih halus dan mudah dibersihkan",
+      "Tahan noda alami seperti jamur, getah, dan polusi",
+      "Melindungi cat dari panas, hujan, dan perubahan suhu ekstrem",
+      "Kotoran sulit menempel, cukup dilap ringan",
+      "Tidak mudah rusak meski dibersihkan dengan cairan pembersih"
+    ],
+    "steps": [
+      { "title": "Konsultasi", "text": "Cek kondisi cat dan kebutuhan perlindungan mobil Anda." },
+      { "title": "Persiapan cat", "text": "Permukaan dibersihkan dan disiapkan sebelum pelapisan." },
+      { "title": "Pelapisan VProTec", "text": "Nano ceramic coating diaplikasikan di coating bay kami." },
+      { "title": "Pemeriksaan hasil", "text": "Kilap dan kerataan lapisan dicek bersama Anda." }
+    ],
+    "cta": { "wa": "Halo, saya ingin tanya harga Nano Ceramic Coating VProTec untuk mobil saya.", "label": "Tanya harga coating" }
+  },
+  {
+    "slug": "kaca-film-arsitektur",
+    "key": "gedung",
+    "name": "Kaca Film Gedung",
+    "short": "Kaca film gedung",
+    "kicker": "Kaca film arsitektur · iQUE by V-KOOL",
+    "title": "Kaca Film Gedung & Rumah",
+    "lead": "Tolak panas, tahan UV, dan bantu jaga kenyamanan ruangan sepanjang hari. Untuk rumah, apartemen, kantor, dan ruko.",
+    "meta": {
+      "title": "Kaca Film Gedung & Rumah Surabaya | V-KOOL iQUE",
+      "description": "Kaca film arsitektur V-KOOL & iQUE untuk rumah, apartemen, dan kantor di Surabaya: tolak panas, kurangi UV dan silau, cahaya alami tetap masuk."
+    },
+    "hero": { "type": "simulator", "vlt": 0.7, "label": "Dengan V-KOOL 70" },
+    "logo": { "src": "logo-ique.webp", "w": 270, "h": 94, "alt": "iQUE by V-KOOL" },
+    "intro": {
+      "kicker": "Merasa ruangan cepat panas dan silau?",
+      "title": "Sejuk tanpa mengorbankan desain",
+      "text": "iQUE adalah kaca film arsitektur untuk kenyamanan tanpa mengorbankan estetika desain. Dibuat untuk menolak panas, mengurangi sinar UV, dan tetap menjaga tampilan bangunan yang elegan dari luar."
+    },
+    "featuresTitle": "Yang Anda dapatkan",
+    "features": [
+      { "title": "Ruangan lebih sejuk", "text": "Panas matahari ditolak sebelum masuk, sehingga AC bekerja lebih ringan." },
+      { "title": "Perlindungan UV", "text": "Mengurangi sinar UV yang membuat furnitur, lantai kayu, dan tirai cepat pudar." },
+      { "title": "Silau berkurang", "text": "Mata lebih nyaman saat bekerja di depan layar atau bersantai di dekat jendela." },
+      { "title": "Cahaya alami tetap masuk", "text": "Seri bening seperti V-KOOL 70 menolak panas tanpa membuat ruangan gelap." }
+    ],
+    "case": {
+      "title": "Contoh proyek: apartemen dengan V-KOOL 70",
+      "text": "Setelah kaca film terpasang, ruangan terasa lebih sejuk dan mata lebih nyaman tanpa silau. Pengalaman ini dirasakan di salah satu apartemen yang memakai kaca film arsitektur V-KOOL 70: penolakan panas tinggi tanpa mengurangi pencahayaan alami."
+    },
+    "uses": ["Rumah & apartemen", "Kantor & ruang kerja", "Ruko & toko", "Jendela & pintu kaca besar"],
+    "steps": [
+      { "title": "Konsultasi", "text": "Ceritakan ruangan dan masalahnya: panas, silau, atau privasi." },
+      { "title": "Survei & ukur", "text": "Tim kami cek jenis kaca, arah matahari, dan ukuran jendela." },
+      { "title": "Pilih film", "text": "Lihat sampel dan pilih tingkat gelap serta penolakan panas yang pas." },
+      { "title": "Pemasangan", "text": "Dipasang rapi oleh teknisi, dengan area kerja yang dijaga bersih." }
+    ],
+    "cta": { "wa": "Halo, saya ingin konsultasi kaca film untuk gedung/rumah. Lokasi saya di ", "label": "Konsultasi proyek" }
+  }
+]

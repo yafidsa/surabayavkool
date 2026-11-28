@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = JSON.parse(readFileSync(join(ROOT, 'data/site.json'), 'utf8'));
 const products = JSON.parse(readFileSync(join(ROOT, 'data/products.json'), 'utf8'));
+const services = JSON.parse(readFileSync(join(ROOT, 'data/services.json'), 'utf8'));
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -129,18 +130,23 @@ ${byDarkness.map((x) => `          <li><a href="${p.page(x.slug)}">${x.name}</a>
           <li><a href="${p.page('diamond')}">V12 Diamond Series</a></li>
         </ul>
       </nav>
-      <nav aria-label="Navigasi info">
-        <h2 class="footer__title">Info</h2>
+      <nav aria-label="Navigasi layanan">
+        <h2 class="footer__title">Layanan</h2>
         <ul>
-          <li><a href="${p.home('#layanan')}">Layanan</a></li>
-          <li><a href="${p.page('produk')}">Bandingkan produk</a></li>
-          <li><a href="${p.home('#promo')}">Promo</a></li>
-          <li><a href="${p.home('#faq')}">FAQ</a></li>
-          <li><a href="${p.page('contact')}">Kontak &amp; lokasi</a></li>
+          <li><a href="${p.page('produk')}">Kaca film mobil</a></li>
+${services.map((s) => `          <li><a href="${p.page(s.slug)}">${s.name}</a></li>`).join('\n')}
         </ul>
       </nav>
       <div>
-        <h2 class="footer__title">Ikuti kami</h2>
+        <nav aria-label="Navigasi info">
+          <h2 class="footer__title">Info</h2>
+          <ul>
+            <li><a href="${p.home('#promo')}">Promo</a></li>
+            <li><a href="${p.home('#faq')}">FAQ</a></li>
+            <li><a href="${p.page('contact')}">Kontak &amp; lokasi</a></li>
+          </ul>
+        </nav>
+        <h2 class="footer__title footer__title--spaced">Ikuti kami</h2>
         <ul class="social">
 ${site.social.map((s) => `          <li><a href="${s.url}" ${ext}>${s.label}</a></li>`).join('\n')}
         </ul>
@@ -674,7 +680,7 @@ function contactPage() {
 
     <section class="section section--raised" aria-labelledby="form-title">
       <div class="container contact">
-        <form class="wa-form" data-wa-form novalidate>
+        <form class="wa-form" id="minta-penawaran" data-wa-form novalidate>
           <h2 id="form-title" class="h3">Minta penawaran</h2>
           <p class="wa-form__hint">Isi singkat, lalu pesan Anda terbuka di WhatsApp. Tidak perlu daftar, tidak ada data yang kami simpan di situs.</p>
           <div class="field">
@@ -686,11 +692,11 @@ function contactPage() {
             <div class="field">
               <label for="f-layanan">Layanan</label>
               <select id="f-layanan" name="layanan">
-                <option>Kaca film mobil</option>
-                <option>Kaca film gedung / rumah</option>
-                <option>Paint Protection Film (PPF)</option>
-                <option>Coating</option>
-                <option>Belum tahu, butuh saran</option>
+                <option value="mobil">Kaca film mobil</option>
+                <option value="gedung">Kaca film gedung / rumah</option>
+                <option value="ppf">Paint Protection Film (PPF)</option>
+                <option value="coating">Nano Ceramic Coating</option>
+                <option value="saran">Belum tahu, butuh saran</option>
               </select>
             </div>
             <div class="field">
@@ -806,6 +812,200 @@ ${site.social.map((s) => `              <li><a href="${s.url}" ${ext}>${s.label}
   });
 }
 
+/* ---------- page: layanan (PPF, coating, kaca film gedung) ---------- */
+function servicePage(x) {
+  const depth = 1;
+  const p = P(depth);
+  const img = (name, w) => p.asset(`img/${name}-${w}.webp`);
+  const others = services.filter((y) => y.slug !== x.slug);
+  const waBtn = (cls = 'btn--lg', src = 'hero') => `<a class="btn btn--wa ${cls}" href="${wa(x.cta.wa)}" ${ext} data-wa-source="layanan-${x.key}-${src}">${icon('wa')}${x.cta.label}</a>`;
+  const formLink = `${p.page('contact')}?layanan=${x.key}#minta-penawaran`;
+
+  const h = x.hero;
+  const heroMedia = h.type === 'image'
+    ? `<div class="p-hero__media${h.portrait ? ' p-hero__media--portrait' : ''}">
+          <img src="${img(h.src, h.widths[1])}" srcset="${h.widths.map((w) => `${img(h.src, w)} ${w}w`).join(', ')}" sizes="(min-width: 960px) 45vw, 100vw" width="${h.w}" height="${h.h}" fetchpriority="high" alt="${esc(h.alt)}">
+        </div>`
+    : `<figure class="compare-view compare-view--hero" style="--vlt:${h.vlt}" data-compare>
+          <div class="compare-view__stage">
+            <div class="scene scene--room" aria-hidden="true"></div>
+            <div class="compare-view__film" aria-hidden="true"><div class="scene scene--room scene--tinted"></div></div>
+            <span class="compare-view__label compare-view__label--left" aria-hidden="true">${h.label}</span>
+            <span class="compare-view__label compare-view__label--right" aria-hidden="true">Tanpa film</span>
+          </div>
+          <label class="compare-view__control">
+            <span class="sr-only">Geser untuk membandingkan jendela dengan dan tanpa kaca film</span>
+            <input type="range" min="0" max="100" value="55" data-compare-range>
+          </label>
+          <figcaption>Simulasi jendela dengan kaca film bening V-KOOL 70: panas ditolak, cahaya tetap masuk.</figcaption>
+        </figure>`;
+
+  const features = x.features ? `<ul class="feature-grid${x.features.length === 6 ? ' feature-grid--three' : ''}">
+${x.features.map((f) => `          <li>${f.icon ? `<img class="feature-grid__icon" src="${p.asset(`img/${f.icon}.webp`)}" width="56" height="56" loading="lazy" alt="">` : ''}<h3 class="h4">${esc(f.title)}</h3><p>${esc(f.text)}</p></li>`).join('\n')}
+        </ul>` : '';
+  const checklist = x.checklist ? `<ul class="checklist">
+${x.checklist.map((c) => `          <li>${icon('check')}<span>${esc(c)}</span></li>`).join('\n')}
+        </ul>` : '';
+
+  const compare = x.compare ? `
+    <section class="section section--raised" aria-labelledby="beda-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="kicker">Cara kerja coating</p>
+          <h2 id="beda-title" class="h2">${x.compare.title}</h2>
+        </header>
+        <ul class="coat-compare">
+${x.compare.items.map((c, i) => `          <li class="coat-compare__item${i ? ' coat-compare__item--good' : ''}">
+            <img src="${p.asset(`img/${c.src}`)}" width="293" height="293" loading="lazy" alt="Diagram: ${esc(c.text)}">
+            <div><h3 class="h3">${c.label}</h3><p>${esc(c.text)}</p></div>
+          </li>`).join('\n')}
+        </ul>
+      </div>
+    </section>` : '';
+
+  const perf = x.performance ? `
+    <section class="section section--raised" aria-labelledby="uji-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="kicker">Teruji standar internasional</p>
+          <h2 id="uji-title" class="h2">${x.performance.title}</h2>
+        </header>
+        <div class="table-wrap" role="region" aria-labelledby="uji-title" tabindex="0">
+          <table class="spec-table spec-table--wrap">
+            <thead><tr>${x.performance.columns.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
+            <tbody>
+${x.performance.rows.map(([a, ...r]) => `              <tr><th scope="row">${esc(a)}</th>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('\n')}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">${esc(x.performance.note)}</p>
+      </div>
+    </section>` : '';
+
+  const caseBlock = x.case ? `
+        <div class="case">
+          <p class="kicker kicker--gold">Studi kasus</p>
+          <h3 class="h3">${esc(x.case.title)}</h3>
+          <p>${esc(x.case.text)}</p>
+        </div>` : '';
+  const uses = x.uses ? `
+        <div class="best-for">
+          <h3 class="h4">Cocok untuk</h3>
+          <ul class="uses">
+${x.uses.map((u) => `            <li>${icon('check')}${esc(u)}</li>`).join('\n')}
+          </ul>
+        </div>` : '';
+
+  const main = `    ${breadcrumb(depth, [['Layanan', p.home('#layanan')], [x.short, '']])}
+
+    <section class="p-hero" aria-labelledby="p-title">
+      <div class="container p-hero__grid">
+        <div class="p-hero__text">
+          <p class="kicker">${esc(x.kicker)}</p>
+          <h1 id="p-title" class="display">${esc(x.title)}</h1>
+          <p class="lead">${esc(x.lead)}</p>
+          <div class="hero__actions">
+            ${waBtn()}
+            <a class="btn btn--ghost btn--lg" href="${formLink}">Isi form penawaran</a>
+          </div>
+          ${x.logo ? `<img class="p-hero__brand" src="${p.asset(`img/${x.logo.src}`)}" width="${x.logo.w}" height="${x.logo.h}" alt="${esc(x.logo.alt)}">` : ''}
+        </div>
+        ${heroMedia}
+      </div>
+    </section>
+${compare}
+    <section class="section${x.compare ? '' : ' section--raised'}" aria-labelledby="intro-title">
+      <div class="container${x.intro.image ? ' split' : ''}">
+        <div>
+          <header class="section__head">
+            <p class="kicker">${esc(x.intro.kicker)}</p>
+            <h2 id="intro-title" class="h2">${esc(x.intro.title)}</h2>
+            <p class="section__intro">${esc(x.intro.text)}</p>
+          </header>
+        </div>${x.intro.image ? `
+        <img class="split__img" src="${p.asset(`img/${x.intro.image.src}`)}" width="${x.intro.image.w}" height="${x.intro.image.h}" loading="lazy" alt="${esc(x.intro.image.alt)}">` : ''}
+      </div>
+    </section>
+
+    <section class="section${x.compare ? ' section--raised' : ''}" aria-labelledby="fitur-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="kicker">Keunggulan</p>
+          <h2 id="fitur-title" class="h2">${esc(x.featuresTitle)}</h2>
+        </header>
+        ${features}${checklist}${caseBlock}${uses}
+      </div>
+    </section>
+${perf}
+    <section class="section" aria-labelledby="proses-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="kicker">Proses</p>
+          <h2 id="proses-title" class="h2">Langkah pengerjaan</h2>
+        </header>
+        <ol class="steps">
+${x.steps.map((s) => `          <li class="step"><h3 class="h4">${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('\n')}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--raised" aria-labelledby="lain-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="kicker">Layanan lain</p>
+          <h2 id="lain-title" class="h2">${x.key === 'gedung' ? 'Juga untuk kendaraan Anda' : 'Lengkapi perlindungan mobil Anda'}</h2>
+        </header>
+        <ul class="svc-links">
+          <li><a class="svc-link" href="${p.page('produk')}"><span class="svc-link__name">Kaca Film Mobil</span><span class="svc-link__meta">7 seri + V12 Diamond</span></a></li>
+${others.map((y) => `          <li><a class="svc-link" href="${p.page(y.slug)}"><span class="svc-link__name">${y.name}</span><span class="svc-link__meta">${esc(y.kicker.split(' · ')[1] || y.kicker)}</span></a></li>`).join('\n')}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2 class="h2">Siap melindungi ${x.key === 'gedung' ? 'ruangan' : 'mobil'} Anda?</h2>
+            <p>Konsultasi gratis via WhatsApp. Kirim ${x.key === 'gedung' ? 'foto jendela dan lokasi' : 'foto mobil Anda'}, tim kami balas dengan rekomendasi dan estimasi harga.</p>
+          </div>
+          <div class="cta-band__actions">
+            ${waBtn('btn--lg', 'cta')}
+            <a class="btn btn--ghost btn--lg" href="${formLink}">Isi form penawaran</a>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: x.title,
+      serviceType: x.name,
+      description: x.lead,
+      url: `${site.url}/${x.slug}/`,
+      areaServed: { '@type': 'City', name: 'Surabaya' },
+      provider: { '@type': 'AutomotiveBusiness', '@id': `${site.url}/#business`, name: `${site.name} Surabaya` },
+    },
+    breadcrumbLd([['Layanan', '#layanan'], [x.short, `${x.slug}/`]]),
+  ];
+
+  return shell({
+    depth,
+    current: 'layanan',
+    path: `${x.slug}/`,
+    title: x.meta.title,
+    description: x.meta.description,
+    jsonld: ld,
+    preload: h.type === 'image'
+      ? `  <link rel="preload" as="image" href="${img(h.src, h.widths[1])}" imagesrcset="${h.widths.map((w) => `${img(h.src, w)} ${w}w`).join(', ')}" imagesizes="(min-width: 960px) 45vw, 100vw" fetchpriority="high">\n`
+      : '',
+    waText: x.cta.wa,
+    main,
+  });
+}
+
 /* ---------- write ---------- */
 const out = (rel, html) => {
   const file = join(ROOT, rel);
@@ -815,6 +1015,7 @@ const out = (rel, html) => {
 };
 
 products.forEach((x) => out(`${x.slug}/index.html`, productPage(x)));
+services.forEach((x) => out(`${x.slug}/index.html`, servicePage(x)));
 out('diamond/index.html', diamondPage());
 out('produk/index.html', produkPage());
 out('contact/index.html', contactPage());

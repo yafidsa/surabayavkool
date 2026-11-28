@@ -63,6 +63,10 @@
 
   /* Form → pesan WhatsApp (tanpa backend, tanpa data tersimpan) */
   const form = $('[data-wa-form]');
+  /* Prefill dari halaman layanan: /contact/?layanan=ppf */
+  const pre = new URLSearchParams(location.search).get('layanan');
+  const sel = form?.elements.layanan;
+  if (pre && sel && [...sel.options].some((o) => o.value === pre)) sel.value = pre;
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const nama = form.nama.value.trim();
@@ -80,16 +84,17 @@
     const tanggal = val('tanggal')
       ? new Date(`${val('tanggal')}T00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : '';
+    const layanan = form.elements.layanan?.selectedOptions[0]?.text || val('layanan');
     const lines = [
       `Halo V-KOOL Kedungsari, saya ${nama}.`,
-      `Saya ingin minta penawaran: ${val('layanan')}.`,
+      `Saya ingin minta penawaran: ${layanan}.`,
       val('produk') && `Produk yang diminati: ${val('produk')}`,
       val('mobil') && `Mobil: ${val('mobil')}`,
       tanggal && `Rencana datang: ${tanggal}`,
       val('pesan') && `Catatan: ${val('pesan')}`,
     ].filter(Boolean);
     const to = /^62\d{8,13}$/.test(val('tujuan')) ? val('tujuan') : WA_NUMBER;
-    track('wa_click', { source: 'form', service: val('layanan'), product: val('produk') });
+    track('wa_click', { source: 'form', service: layanan, product: val('produk') });
     window.open(`https://wa.me/${to}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
   });
 
