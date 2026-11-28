@@ -1,0 +1,5 @@
+# Tidak di-upload ke Vercel (dokumentasi, bukan bagian situs).
+# scripts/ dan data/ tetap di-upload karena dipakai build, lalu dibuang dari
+# output oleh buildCommand di vercel.json sehingga tidak tersaji publik.
+docs/
+README.md

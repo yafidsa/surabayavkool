@@ -1,0 +1,117 @@
+[
+  {
+    "slug": "v-kool-70",
+    "name": "V-KOOL 70",
+    "tagline": "Timeless Style",
+    "badge": "Paling banyak dipakai",
+    "tone": "terang",
+    "specs": { "vlt": 70, "vlr": 8, "tser": 55, "uv": 99 },
+    "short": "Bening seperti tanpa film, tapi tetap menolak panas secara maksimal.",
+    "description": "Selama lebih dari 20 tahun, V-KOOL 70 adalah produk V-KOOL yang paling banyak digunakan, berkat penerusan cahaya tampak yang tinggi serta performa maksimal penolakan panas. Pengendara menyukai perlindungan kaca film bening yang diberikan V-KOOL 70.",
+    "bestFor": ["Kaca depan, agar pandangan tetap terang siang dan malam", "Pengemudi yang ingin sejuk tanpa kaca terlihat gelap"],
+    "features": [
+      { "title": "Kejernihan optik unggul", "text": "Pandangan tetap jernih berkat transmisi cahaya tampak yang tinggi." },
+      { "title": "Perlindungan UV", "text": "Melindungi kulit dan interior dengan menolak 99% sinar UV." },
+      { "title": "Penolakan panas unggul", "text": "Panas berkurang berkat kemampuan menolak radiasi inframerah." },
+      { "title": "Dikembangkan di Amerika Serikat", "text": "Teknologi berkualitas tinggi yang dikembangkan di Silicon Valley, AS." }
+    ]
+  },
+  {
+    "slug": "v-kool-40",
+    "name": "V-KOOL 40",
+    "tagline": "Stylishly Dark",
+    "tone": "sedang",
+    "specs": { "vlt": 43, "vlr": 10, "tser": 65, "uv": 99 },
+    "short": "Sedikit gelap untuk privasi dan silau berkurang, interior tetap sejuk.",
+    "description": "Nikmati pemandangan dengan lebih sedikit panas dan silau dari sinar matahari. V-KOOL 40 memberi privasi yang terkesan mewah sekaligus menjaga interior kendaraan lebih sejuk dengan menolak gelombang inframerah penyebab panas.",
+    "bestFor": ["Kaca samping dan belakang dengan privasi ringan", "Pengemudi yang sering berkendara siang hari"],
+    "features": [
+      { "title": "Pengurangan silau superior", "text": "Mengurangi silau sekaligus memberi perlindungan privasi." },
+      { "title": "Penolakan panas luar biasa", "text": "Panas berkurang berkat kemampuan menolak radiasi inframerah." },
+      { "title": "Perlindungan UV", "text": "Melindungi kulit dan interior dengan menolak 99% sinar UV." },
+      { "title": "Dikembangkan di Amerika Serikat", "text": "Teknologi berkualitas tinggi yang dikembangkan di Silicon Valley, AS." }
+    ]
+  },
+  {
+    "slug": "v-kool-30",
+    "name": "V-KOOL 30",
+    "tagline": "A Dark Shade of Luxury",
+    "tone": "sedang",
+    "specs": { "vlt": 36, "vlr": 14, "tser": 66, "uv": 99 },
+    "short": "Gelap yang pas untuk privasi personal, dengan penolakan panas tanpa kompromi.",
+    "description": "V-KOOL 30 menolak panas tanpa kompromi, dengan tingkat gelap yang pas untuk privasi personal. Suhu kabin lebih sejuk dan pemandangan tetap indah, berpadu dengan perlindungan privasi yang sangat baik untuk kenyamanan berkendara.",
+    "bestFor": ["Kaca samping dan belakang", "Keluarga yang ingin privasi tanpa kabin terasa terlalu gelap"],
+    "features": [
+      { "title": "Pengurangan silau superior", "text": "Mengurangi silau sekaligus memberi perlindungan privasi." },
+      { "title": "Perlindungan UV", "text": "Melindungi kulit dan interior dengan menolak 99% sinar UV." },
+      { "title": "Penolakan panas luar biasa", "text": "Panas berkurang berkat kemampuan menolak radiasi inframerah." },
+      { "title": "Dikembangkan di Amerika Serikat", "text": "Teknologi berkualitas tinggi yang dikembangkan di Silicon Valley, AS." }
+    ]
+  },
+  {
+    "slug": "v-kool-x15",
+    "name": "V-KOOL X15",
+    "tagline": "Classy Black",
+    "tone": "gelap",
+    "specs": { "vlt": 17, "vlr": 12, "tser": 69, "uv": 99 },
+    "short": "Gelap dengan pantulan rendah, jadi pandangan dari dalam tetap jelas.",
+    "description": "V-KOOL X15 cocok bagi Anda yang menginginkan penolakan panas tinggi dengan tampilan kaca film berpantulan rendah. Dibanding kaca film gelap lain yang reflektif, X15 memberi visibilitas sangat baik dengan reflektivitas cahaya tampak hanya 12%.",
+    "bestFor": ["Kaca samping dan belakang dengan tampilan hitam elegan", "Pengemudi yang tidak suka efek kaca seperti cermin"],
+    "features": [
+      { "title": "Pengurangan silau superior", "text": "Mengurangi silau sekaligus memberi perlindungan privasi." },
+      { "title": "Perlindungan UV", "text": "Melindungi kulit dan interior dengan menolak 99% sinar UV." },
+      { "title": "Penolakan panas luar biasa", "text": "Panas berkurang berkat kemampuan menolak radiasi inframerah." },
+      { "title": "Dikembangkan di Amerika Serikat", "text": "Teknologi berkualitas tinggi yang dikembangkan di Silicon Valley, AS." }
+    ]
+  },
+  {
+    "slug": "v-kool-vip",
+    "name": "V-KOOL VIP",
+    "tagline": "Premium Privacy",
+    "tone": "gelap",
+    "specs": { "vlt": 15.06, "vlr": 18.82, "tser": 73.42, "uv": 99.98, "irr": 96 },
+    "short": "Privasi tinggi dengan 96% penolakan radiasi inframerah.",
+    "description": "V-KOOL VIP ideal bagi Anda yang membutuhkan privasi pada kendaraan sekaligus penolakan panas yang baik. V-KOOL VIP menawarkan 96% penolakan terhadap radiasi inframerah (panas) matahari.",
+    "bestFor": ["Kaca samping penumpang untuk privasi maksimal", "Mobil eksekutif dan keluarga"],
+    "features": [
+      { "title": "Pengurangan silau superior", "text": "Mengurangi silau sekaligus memberi perlindungan privasi." },
+      { "title": "Perlindungan UV 99,98%", "text": "Melindungi kulit dan interior dari hampir seluruh sinar UV." },
+      { "title": "Tolak 96% panas inframerah", "text": "Kabin tetap sejuk meski diparkir di bawah terik matahari." },
+      { "title": "Dikembangkan di Amerika Serikat", "text": "Teknologi berkualitas tinggi yang dikembangkan di Silicon Valley, AS." }
+    ]
+  },
+  {
+    "slug": "v-kool-10",
+    "name": "V-KOOL 10",
+    "tagline": "Premium Dark",
+    "badge": "Paling sejuk",
+    "tone": "gelap",
+    "specs": { "vlt": 13, "vlr": 12, "tser": 74, "uv": 99 },
+    "short": "Kaca film gelap dengan penolakan energi panas matahari tertinggi.",
+    "description": "Dikembangkan di Amerika Serikat dan Jerman, V-KOOL 10 adalah kaca film gelap inovatif bagi Anda yang menginginkan kaca film gelap terbaik dengan performa penolakan panas luar biasa. Dengan total penolakan energi panas matahari (TSER) 74%, V-KOOL 10 memberikan kabin paling sejuk.",
+    "bestFor": ["Kaca samping dan belakang", "Mobil yang sering diparkir di luar ruangan"],
+    "features": [
+      { "title": "Pengurangan silau superior", "text": "Mengurangi silau sekaligus memberi perlindungan privasi." },
+      { "title": "Perlindungan UV", "text": "Melindungi kulit dan interior dengan menolak 99% sinar UV." },
+      { "title": "TSER 74%", "text": "Penolakan total energi panas matahari tertinggi di lini kaca film mobil V-KOOL." },
+      { "title": "Dikembangkan di AS dan Jerman", "text": "Teknologi XIR dari Silicon Valley, diproduksi di Dresden." }
+    ]
+  },
+  {
+    "slug": "v-kool-x05",
+    "name": "V-KOOL X05",
+    "tagline": "Elegance Black",
+    "badge": "Paling gelap",
+    "tone": "gelap",
+    "specs": { "vlt": 6.46, "vlr": 14, "tser": 71.04, "uv": 99 },
+    "short": "Paling gelap. Teknologi metal matrix composite (titanium) yang tahan aus.",
+    "description": "V-KOOL X05 memakai teknologi metal matrix composite (MMC): titanium composite dan metallic alloy yang ditembakkan pada permukaan substrat PET terbaik. Komposisi ini membuat X05 tahan terhadap keausan, dengan konduktivitas panas dan efisiensi energi yang baik.",
+    "bestFor": ["Kaca belakang dan samping belakang untuk privasi penuh", "Pemilik yang menginginkan tampilan paling hitam"],
+    "features": [
+      { "title": "Pengurangan silau superior", "text": "Mengurangi silau sekaligus memberi perlindungan privasi." },
+      { "title": "Perlindungan UV", "text": "Melindungi kulit dan interior dengan menolak 99% sinar UV." },
+      { "title": "Metal matrix composite", "text": "Lapisan titanium composite dan metallic alloy yang tahan aus." },
+      { "title": "Dikembangkan di Amerika Serikat", "text": "Teknologi berkualitas tinggi yang dikembangkan di Silicon Valley, AS." }
+    ]
+  }
+]

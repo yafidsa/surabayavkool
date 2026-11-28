@@ -1,0 +1,308 @@
+[
+ {
+  "img": "v-kool-40-1",
+  "name": "Pakubuwono Signature",
+  "location": "Kebayoran Lama, Jakarta",
+  "films": [
+   "40"
+  ],
+  "type": "Apartemen",
+  "h": 208
+ },
+ {
+  "img": "v-kool-40-2",
+  "name": "Ascott",
+  "location": "Kuningan, Jakarta",
+  "films": [
+   "40"
+  ],
+  "type": "Hotel & residence",
+  "h": 212
+ },
+ {
+  "img": "v-kool-70-1",
+  "name": "Tesate Restaurant",
+  "location": "Menteng, Jakarta",
+  "films": [
+   "70"
+  ],
+  "type": "Restoran",
+  "h": 208
+ },
+ {
+  "img": "v-kool-70-2",
+  "name": "Museum Kepresidenan",
+  "location": "Bogor",
+  "films": [
+   "70"
+  ],
+  "type": "Gedung publik",
+  "h": 206
+ },
+ {
+  "img": "v-kool-70-40-vip",
+  "name": "Keraton",
+  "location": "Thamrin, Jakarta",
+  "films": [
+   "70",
+   "40",
+   "vip"
+  ],
+  "type": "Hotel & residence",
+  "h": 212
+ },
+ {
+  "img": "v-kool-70-vip",
+  "name": "Office 8",
+  "location": "Senopati, Jakarta",
+  "films": [
+   "70",
+   "vip"
+  ],
+  "type": "Perkantoran",
+  "h": 206
+ },
+ {
+  "img": "v-kool-70-dan-40",
+  "name": "Shangri-La Residence",
+  "location": "Thamrin, Jakarta",
+  "films": [
+   "70",
+   "40"
+  ],
+  "type": "Apartemen",
+  "h": 212
+ },
+ {
+  "img": "v-kool-70-dan-vip",
+  "name": "Park Hotel",
+  "location": "Cawang, Jakarta",
+  "films": [
+   "70",
+   "vip"
+  ],
+  "type": "Hotel & residence",
+  "h": 208
+ },
+ {
+  "img": "v-kool-ique-53-2",
+  "name": "Kempinski Residence",
+  "location": "Thamrin, Jakarta",
+  "films": [
+   "ique53"
+  ],
+  "type": "Apartemen",
+  "h": 212
+ },
+ {
+  "img": "v-kool-ique-53-3",
+  "name": "Orchard Ciputra World",
+  "location": "Kuningan, Jakarta",
+  "films": [
+   "ique53"
+  ],
+  "type": "Apartemen",
+  "h": 208
+ },
+ {
+  "img": "v-kool-ique-53-4",
+  "name": "Santika Hotel",
+  "location": "Bogor",
+  "films": [
+   "ique53"
+  ],
+  "type": "Hotel & residence",
+  "h": 208
+ },
+ {
+  "img": "v-kool-ique-53-5",
+  "name": "Residensial",
+  "location": "Bandung",
+  "films": [
+   "ique53"
+  ],
+  "type": "Rumah tinggal",
+  "h": 206
+ },
+ {
+  "img": "v-kool-ique-53-6",
+  "name": "Senayan Bintaro",
+  "location": "Jakarta",
+  "films": [
+   "ique53"
+  ],
+  "type": "Rumah tinggal",
+  "h": 206
+ },
+ {
+  "img": "v-kool-ique-53",
+  "name": "Casa Grande",
+  "location": "Casablanca, Jakarta",
+  "films": [
+   "ique53"
+  ],
+  "type": "Apartemen",
+  "h": 212
+ },
+ {
+  "img": "v-kool-ique-73-2",
+  "name": "W Hotel Seminyak",
+  "location": "Bali",
+  "films": [
+   "ique73"
+  ],
+  "type": "Hotel & residence",
+  "h": 208
+ },
+ {
+  "img": "v-kool-ique-73-3",
+  "name": "Queen of The South Hotel",
+  "location": "Parangtritis, Yogyakarta",
+  "films": [
+   "ique73"
+  ],
+  "type": "Hotel & residence",
+  "h": 208
+ },
+ {
+  "img": "v-kool-ique-73-4",
+  "name": "Sari Enesis",
+  "location": "Cikarang",
+  "films": [
+   "ique73"
+  ],
+  "type": "Rumah tinggal",
+  "h": 206
+ },
+ {
+  "img": "v-kool-ique-73-5",
+  "name": "Villa Gading Indah",
+  "location": "Jakarta",
+  "films": [
+   "ique73"
+  ],
+  "type": "Rumah tinggal",
+  "h": 206
+ },
+ {
+  "img": "v-kool-ique-73-dan-vip",
+  "name": "Aston",
+  "location": "TB Simatupang, Jakarta",
+  "films": [
+   "ique73",
+   "vip"
+  ],
+  "type": "Hotel & residence",
+  "h": 208
+ },
+ {
+  "img": "v-kool-ique-73",
+  "name": "Herbalife Nutrition",
+  "location": "Jakarta",
+  "films": [
+   "ique73"
+  ],
+  "type": "Perkantoran",
+  "h": 206
+ },
+ {
+  "img": "v-kool-vip-1",
+  "name": "Gold Coast",
+  "location": "PIK, Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Apartemen",
+  "h": 208
+ },
+ {
+  "img": "v-kool-vip-2",
+  "name": "Verde Residence",
+  "location": "Kuningan, Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Apartemen",
+  "h": 211
+ },
+ {
+  "img": "v-kool-vip-3",
+  "name": "Sinbad Restaurant",
+  "location": "Slipi, Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Restoran",
+  "h": 208
+ },
+ {
+  "img": "v-kool-vip-4",
+  "name": "Crystal Gym",
+  "location": "Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Komersial",
+  "h": 206
+ },
+ {
+  "img": "v-kool-vip-5",
+  "name": "Gedung Bank Indonesia",
+  "location": "Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Gedung publik",
+  "h": 206
+ },
+ {
+  "img": "v-kool-vip-6",
+  "name": "Springhill Apartment",
+  "location": "Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Apartemen",
+  "h": 206
+ },
+ {
+  "img": "v-kool-vip-7",
+  "name": "Paramount Hill BSD",
+  "location": "Tangerang",
+  "films": [
+   "vip"
+  ],
+  "type": "Rumah tinggal",
+  "h": 206
+ },
+ {
+  "img": "v-kool-vip-8",
+  "name": "Crystal Gym",
+  "location": "Jakarta",
+  "films": [
+   "vip"
+  ],
+  "type": "Komersial",
+  "h": 206
+ },
+ {
+  "img": "v-kool-x05-1",
+  "name": "Universitas Trisakti",
+  "location": "Grogol, Jakarta",
+  "films": [
+   "x05"
+  ],
+  "type": "Gedung publik",
+  "h": 208
+ },
+ {
+  "img": "v-kool-x15-1",
+  "name": "Gedung Mahkamah Agung",
+  "location": "Jakarta",
+  "films": [
+   "x15"
+  ],
+  "type": "Gedung publik",
+  "h": 206
+ }
+]
