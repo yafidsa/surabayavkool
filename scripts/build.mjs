@@ -487,7 +487,7 @@ function homePage() {
     </section>
 
     <div class="marquee" aria-label="Contoh gedung yang memakai kaca film V-KOOL">
-      <div class="marquee__track">${marqueeItems}<span aria-hidden="true" style="display:contents">${marqueeItems}</span></div>
+      <div class="marquee__track">${marqueeItems}<span class="marquee__dup" aria-hidden="true">${marqueeItems}</span></div>
     </div>
 
     <section class="section" id="teknologi" aria-labelledby="tech-title">

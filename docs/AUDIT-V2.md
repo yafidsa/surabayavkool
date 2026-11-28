@@ -43,3 +43,32 @@ Penggantinya:
 2. **Fase 2:** design system CSS, header/footer/navigasi, dan beranda.
 3. **Fase 3:** halaman produk, Diamond, dan layanan.
 4. **Fase 4:** tentang, portofolio, blog dan artikel, kontak, polish motion, lalu QA (aksesibilitas, performa, responsif).
+
+---
+
+## 5. Hasil & verifikasi
+
+**Aset yang sekarang dipakai:**
+- 19 foto asli dealer yang diambil dari video situs lama: fasad, showroom, lemari trofi, coating bay, proyek gedung & apartemen, PPF.
+- 13 foto pilihan dari media library.
+- 6 visual kedua per seri produk.
+- 1 loop video hero.
+- Aset v1 yang sudah digantikan (22 file) dihapus.
+
+**Komponen baru:**
+- Hero video asli dengan tombol jeda.
+- Marquee proyek.
+- Diagram animasi cara kerja film.
+- Matriks fitur berikon (teknologi V-KOOL, PPF, gedung).
+- **"Mulai dari kebutuhan"**: 3 situasi → seri yang direkomendasikan.
+- Rail produk yang dikendalikan pengguna, plus bar tingkat gelap dan meter spesifikasi.
+- Gauge spesifikasi beranimasi.
+- Simulator gelap/terang berbasis foto asli.
+- Mosaik foto workshop dan statistik count-up.
+- Progress bar baca dan daftar isi aktif di artikel.
+
+**Verifikasi otomatis (Playwright, 37 halaman, desktop 1440 + iPhone 13 + 320/390/768 px):**
+- Tanpa error JS, tanpa link internal rusak, tanpa scroll horizontal.
+- Satu H1 per halaman, semua gambar punya `alt` serta `width`/`height`, tanpa ID ganda, JSON-LD valid.
+- Kontras AA di semua teks yang diperiksa. Satu-satunya pengecualian adalah tautan navigasi transparan di atas foto hero; skrip tidak bisa membaca foto, jadi bagian itu dicek manual dan terbaca jelas.
+- Fungsi: video diputar dan bisa dijeda, tidak diunduh saat *reduced motion*; header hide/show; rail prev/next; count-up dan gauge berakhir di nilai yang benar; filter dan sortir tabel; form → WhatsApp.

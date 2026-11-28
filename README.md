@@ -2,7 +2,8 @@
 
 Redesain [surabaya-vkool.com](https://surabaya-vkool.com/) berdasarkan audit UI/UX dan teknis. Hasilnya situs statis yang cepat dan aksesibel.
 
-- **Audit lengkap:** [`docs/AUDIT.md`](docs/AUDIT.md)
+- **Audit situs lama:** [`docs/AUDIT.md`](docs/AUDIT.md)
+- **Audit anti-slop & design system v2:** [`docs/AUDIT-V2.md`](docs/AUDIT-V2.md)
 
 ## Halaman
 
@@ -25,24 +26,23 @@ URL semua halaman dan artikel sama dengan situs lama, jadi peringkat SEO tidak h
 ## Cara kerja
 
 ```
-data/site.json        Info bisnis: nomor WA, tim marketing, alamat, jam buka, sosial, promo
-data/products.json    Data produk (spesifikasi VLT/TSER/VLR/UV, deskripsi, keunggulan)
-data/services.json    Data layanan (PPF, coating, kaca film gedung)
-data/portfolio.json   30 proyek gedung (nama, lokasi, seri film, jenis bangunan)
-data/blog.json        20 artikel (dimigrasi dari WordPress: HTML dibersihkan, link ditulis ulang)
-scripts/build.mjs     Generator: membuat halaman produk, layanan, /produk/, /diamond/, /contact/
-                      dan menyinkronkan header/footer/kartu produk di index.html
-index.html            Beranda (bagian di antara <!-- build:x --> diisi otomatis)
-assets/css/styles.css Design tokens + komponen
-assets/js/main.js     Progressive enhancement (menu, filter, sortir tabel, slider, form → WA, peta)
-assets/img/           Gambar WebP responsif
-vercel.json           Konfigurasi Vercel: build, redirect 301 URL lama, header keamanan & cache
-.vercelignore         File yang tidak di-upload ke Vercel
-404.html              Halaman 404 (dibuat oleh build)
-sitemap.xml, robots.txt  Dibuat otomatis oleh build
+data/site.json         Info bisnis: nomor WA, tim marketing, alamat, jam buka, sosial, promo
+data/products.json     Data produk (spesifikasi VLT/TSER/VLR/UV, deskripsi, keunggulan)
+data/services.json     Data layanan (PPF, coating, kaca film gedung)
+data/portfolio.json    30 proyek gedung
+data/blog.json         20 artikel (dimigrasi dari WordPress)
+scripts/build.mjs      Generator SEMUA halaman (termasuk beranda), sitemap, robots, 404
+scripts/icons.json     Subset ikon Lucide (ISC, lihat scripts/LICENSE-lucide.txt)
+assets/css/styles.css  Design system v2 (token, tema ink/paper, komponen, motion)
+assets/js/main.js      Progressive enhancement & animasi ringan
+assets/fonts/          Archivo (variable) + IBM Plex Mono, self-host (OFL)
+assets/img/real/       Foto asli dealer (still dari video situs lama)
+assets/img/photo/      Foto pilihan dari media library situs lama
+assets/media/          Loop video hero (WebM + MP4)
+vercel.json            Konfigurasi Vercel
 ```
 
-Setelah mengubah data atau template, jalankan:
+Semua file `*.html` adalah hasil build. Jangan edit langsung. Setelah mengubah data atau template, jalankan:
 
 ```bash
 node scripts/build.mjs
@@ -66,9 +66,14 @@ lalu buka http://localhost:8000.
 - **Proyek portofolio:** tambahkan ke `data/portfolio.json` + gambar di `assets/img/portfolio/`.
 - **Nomor WhatsApp utama:** `whatsapp` di `data/site.json` dan `WA_NUMBER` di `assets/js/main.js`.
 
+## Gambar
+
+`img()` di build otomatis memilih semua varian `nama-<lebar>.webp`, membuat `srcset`, dan membaca `width`/`height` dari header WebP. Untuk menambah foto, simpan sebagai WebP (mis. `assets/img/real/foto-baru-800.webp` dan `-1600.webp`), lalu panggil `img(p, 'real/foto-baru', { alt: '…' })`. Build akan gagal dengan pesan jelas bila gambar tidak ada.
+
 ## Prinsip
 
-- **Cepat:** ±0,1 MB di atas fold (situs lama ±33–56 MB). Tanpa jQuery, slider, atau video autoplay. Peta Google hanya dimuat bila diminta.
+- **Cepat:** tanpa framework, jQuery, atau font pihak ketiga. Video hero (±1 MB) baru dimuat setelah halaman siap, dan dilewati bila *reduced motion*, *Save-Data*, atau koneksi 2G. Peta Google hanya dimuat bila diminta.
+- **Gerak ringan:** reveal saat scroll, count-up, gauge, diagram cara kerja, marquee, header hide/show, dan transisi antarhalaman. Semuanya mematuhi `prefers-reduced-motion`.
 - **Aksesibel (WCAG 2.1 AA):** kontras lolos, satu H1 per halaman, target sentuh ≥44px, ARIA pada menu, filter, dan tabel (`aria-sort`), `prefers-reduced-motion`.
 - **Fokus konversi:** setiap CTA membuka WhatsApp dengan pesan sesuai konteks. Klik dilacak sebagai event `wa_click` bila GA4/GTM terpasang.
 - **SEO:** title ≤60 dan description ≤155 karakter, canonical, Open Graph, JSON-LD (`AutomotiveBusiness`, `Product`, `ItemList`, `BreadcrumbList`, `ContactPage`, `FAQPage`).
