@@ -192,3 +192,23 @@ Peluang konten SEO lokal: halaman per layanan ("kaca film mobil Surabaya", "kaca
 |---|---|---|
 | Desktop | ![Sebelum, desktop](screenshots/before-desktop.webp) | ![Sesudah, desktop](screenshots/after-desktop.webp) |
 | Mobile | ![Sebelum, mobile](screenshots/before-mobile.webp) | ![Sesudah, mobile](screenshots/after-mobile.webp) |
+
+---
+
+## Fase 2: halaman produk & kontak
+
+### Masalah di halaman lama
+- **Halaman produk (`/v-kool-70/` dst.)**: blok konten yang sama tampil **dua kali** di satu halaman (hero, deskripsi, dan spesifikasi berulang). Spesifikasi berupa teks lepas tanpa konteks ("makin kecil makin gelap?"). Tidak ada perbandingan dengan seri lain, dan satu-satunya CTA "Konsultasikan dengan kami" tidak menyebut produk.
+- **`/produk/`**: hanya berisi tiga gambar ("KACA FILM by", "V-KOOL 15", "ULTIMATE SOLITAIRE") tanpa daftar seri lengkap. Nama "V-KOOL 15" dan "Ultimate Solitaire" tidak cocok dengan menu.
+- **`/diamond/`**: tidak ada angka spesifikasi, dan teks terpotong di tengah kalimat.
+- **`/contact/`**: form email butuh JavaScript ("Please enable JavaScript…" muncul dua kali), tombol "VKOOL 1–4" tanpa nomor, tidak ada jam buka, tidak ada peta.
+
+### Solusi
+| Halaman | Yang dibuat |
+|---|---|
+| Detail produk (7) | Satu template dari `data/products.json`. Berisi breadcrumb, H1 nama produk, chip spesifikasi, CTA WhatsApp "Tanya harga {produk}", kartu spesifikasi dengan bar dan penjelasan singkat, **slider simulasi dengan/tanpa film** berbasis VLT, keunggulan, "Umumnya dipilih untuk", tabel perbandingan dengan seri terdekat, promo, dan navigasi ke seri lain. JSON-LD `Product` + `BreadcrumbList`. |
+| `/produk/` | Filter Terang/Sedang/Gelap + kartu semua seri, **tabel perbandingan yang bisa diurutkan** (`aria-sort`, diumumkan ke pembaca layar), contoh kombinasi kaca, dan glosarium. JSON-LD `ItemList`. |
+| `/diamond/` | Hero gold, pilihan Diamond / Diamond Plus, keunggulan, dan catatan jujur bahwa spesifikasi detail tersedia di showroom. |
+| `/contact/` | Tiga saluran (WhatsApp sebagai yang utama, telepon, email), **form → WhatsApp** dengan pilihan produk, tanggal rencana datang, dan marketing tujuan, alamat + rute, jam operasional (dari `data/site.json`), tim marketing dengan nomor lengkap, media sosial, serta **peta Google yang dimuat hanya saat diminta** (hemat data dan privasi). JSON-LD `ContactPage` dengan `ContactPoint` per marketing. |
+
+Semua halaman sudah diverifikasi di desktop (1440px), iPhone 13, dan lebar 320–768px. Hasilnya: tanpa error JavaScript, tanpa link internal rusak, tanpa scroll horizontal, kontras AA, satu H1 per halaman, dan JSON-LD valid.

@@ -1,0 +1,37 @@
+{
+  "name": "V-KOOL Kedungsari",
+  "url": "https://surabaya-vkool.com",
+  "whatsapp": "6281326527770",
+  "phone": "+6281326527770",
+  "phoneDisplay": "0813-2652-7770",
+  "email": "cs@surabaya-vkool.com",
+  "address": {
+    "street": "Jl. Kedungsari No.105, Wonorejo, Kec. Tegalsari",
+    "city": "Surabaya",
+    "region": "Jawa Timur",
+    "postalCode": "60263",
+    "lines": ["Jl. Kedungsari No.105, Wonorejo,", "Kec. Tegalsari, Surabaya, Jawa Timur 60263"]
+  },
+  "mapsUrl": "https://maps.app.goo.gl/RM5LUJ8NxgQ5UBfa9",
+  "mapsEmbedQuery": "V-KOOL Kedungsari, Jl. Kedungsari No.105, Surabaya",
+  "_hours_note": "Isi jam operasional, contoh: [{\"days\": \"Senin–Sabtu\", \"time\": \"08.00–17.00\", \"schema\": \"Mo-Sa 08:00-17:00\"}]. Bila null, halaman menampilkan ajakan konfirmasi via WhatsApp.",
+  "hours": null,
+  "team": [
+    { "label": "Marketing 1", "wa": "6281326527770", "display": "0813-2652-7770" },
+    { "label": "Marketing 2", "wa": "6281911002928", "display": "0819-1100-2928" },
+    { "label": "Marketing 3", "wa": "6281332460749", "display": "0813-3246-0749" },
+    { "label": "Marketing 4", "wa": "6281382779665", "display": "0813-8277-9665" }
+  ],
+  "social": [
+    { "label": "Instagram", "handle": "@surabaya.vkool", "url": "https://www.instagram.com/surabaya.vkool" },
+    { "label": "TikTok", "handle": "@surabaya.vkool", "url": "https://www.tiktok.com/@surabaya.vkool" },
+    { "label": "Linktree", "handle": "VKoolSurabaya", "url": "https://linktr.ee/VKoolSurabaya" }
+  ],
+  "promo": {
+    "id": "hut25",
+    "kicker": "Promo HUT ke-25 V-KOOL Kedungsari",
+    "title": "Diskon hingga 30% + cashback Rp250.000",
+    "body": "Untuk pemasangan full kaca film V-KOOL. Bonus <strong>cuci mobil</strong> dan <strong>coating kaca depan</strong> gratis.",
+    "fine": "Syarat dan ketentuan berlaku. Periode dan kuota promo terbatas, konfirmasi ke tim kami."
+  }
+}

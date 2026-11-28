@@ -1,0 +1,10 @@
+# 301 redirect dari URL situs lama (WordPress) yang belum punya halaman baru.
+# Format Netlify / Cloudflare Pages. Halaman produk & kontak memakai URL yang sama dengan situs lama.
+/tentang/                 /#tentang          301
+/penghargaan/             /#tentang          301
+/promo-vkool-surabaya/    /#promo            301
+/coating/                 /#layanan          301
+/ppf/                     /#layanan          301
+/kaca-film-arsitektur/    /#layanan          301
+/portfolio/               /#layanan          301
+/blog-posts/              /                  301

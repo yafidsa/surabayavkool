@@ -12,11 +12,12 @@
 
   /* Pengumuman promo (bisa ditutup) */
   const announce = $('[data-announce]');
-  if (announce && store.get('announce-dismissed') !== 'hut25') {
+  const promoId = announce?.dataset.announce || 'promo';
+  if (announce && store.get('announce-dismissed') !== promoId) {
     announce.hidden = false;
     $('[data-announce-close]', announce)?.addEventListener('click', () => {
       announce.hidden = true;
-      store.set('announce-dismissed', 'hut25');
+      store.set('announce-dismissed', promoId);
     });
   }
 
@@ -75,14 +76,21 @@
     }
     form.nama.removeAttribute('aria-invalid');
     err.hidden = true;
+    const val = (name) => (form.elements[name]?.value || '').trim();
+    const tanggal = val('tanggal')
+      ? new Date(`${val('tanggal')}T00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      : '';
     const lines = [
       `Halo V-KOOL Kedungsari, saya ${nama}.`,
-      `Saya ingin minta penawaran: ${form.layanan.value}.`,
-      form.mobil.value.trim() && `Mobil: ${form.mobil.value.trim()}`,
-      form.pesan.value.trim() && `Catatan: ${form.pesan.value.trim()}`,
+      `Saya ingin minta penawaran: ${val('layanan')}.`,
+      val('produk') && `Produk yang diminati: ${val('produk')}`,
+      val('mobil') && `Mobil: ${val('mobil')}`,
+      tanggal && `Rencana datang: ${tanggal}`,
+      val('pesan') && `Catatan: ${val('pesan')}`,
     ].filter(Boolean);
-    track('wa_click', { source: 'form', service: form.layanan.value });
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    const to = /^62\d{8,13}$/.test(val('tujuan')) ? val('tujuan') : WA_NUMBER;
+    track('wa_click', { source: 'form', service: val('layanan'), product: val('produk') });
+    window.open(`https://wa.me/${to}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
   });
 
   /* Analytics hook: kirim event klik WhatsApp ke GA4/GTM bila terpasang */
@@ -97,13 +105,57 @@
 
   /* Reveal saat discroll (dihormati: prefers-reduced-motion) */
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const items = $$('.section__head, .service, .product, .step, .review, .promo, .combo, .about__media');
+    const items = $$('.section__head, .service, .product, .step, .review, .promo, .combo, .about__media, .feature-grid li, .mini-product, .channel, .tier, .cta-band');
     items.forEach((el) => el.classList.add('reveal'));
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
     items.forEach((el) => io.observe(el));
   }
+
+  /* Slider pembanding dengan/tanpa kaca film */
+  $$('[data-compare]').forEach((fig) => {
+    const range = $('[data-compare-range]', fig);
+    const stage = $('.compare-view__stage', fig);
+    const set = () => stage.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', set);
+    set();
+  });
+
+  /* Tabel yang bisa diurutkan */
+  $$('table[data-sortable]').forEach((table) => {
+    const tbody = table.tBodies[0];
+    const live = $('[data-sort-status]');
+    $$('[data-sort]', table).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const th = btn.closest('th');
+        const col = Number(btn.dataset.sort);
+        const dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
+        $$('th[aria-sort]', table).forEach((h) => h.setAttribute('aria-sort', 'none'));
+        th.setAttribute('aria-sort', dir);
+        const rows = [...tbody.rows].sort((a, b) => {
+          const va = Number(a.cells[col].dataset.v);
+          const vb = Number(b.cells[col].dataset.v);
+          return dir === 'ascending' ? va - vb : vb - va;
+        });
+        rows.forEach((r) => tbody.appendChild(r));
+        if (live) live.textContent = `Diurutkan menurut ${btn.textContent.trim()}, ${dir === 'ascending' ? 'terkecil ke terbesar' : 'terbesar ke terkecil'}`;
+      });
+    });
+  });
+
+  /* Peta Google dimuat hanya saat diminta (hemat data & privasi) */
+  $$('[data-map]').forEach((map) => {
+    $('[data-map-load]', map)?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = map.dataset.src;
+      iframe.title = 'Peta lokasi V-KOOL Kedungsari';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      map.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
 
   const y = $('[data-year]');
   if (y) y.textContent = new Date().getFullYear();

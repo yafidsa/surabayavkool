@@ -1,13 +1,42 @@
 # V-KOOL Kedungsari Surabaya: Redesain
 
-Redesain beranda [surabaya-vkool.com](https://surabaya-vkool.com/) berdasarkan audit UI/UX dan teknis.
+Redesain [surabaya-vkool.com](https://surabaya-vkool.com/) berdasarkan audit UI/UX dan teknis. Hasilnya situs statis yang cepat dan aksesibel.
 
 - **Audit lengkap:** [`docs/AUDIT.md`](docs/AUDIT.md)
-- **Halaman redesain:** [`index.html`](index.html)
 
-## Menjalankan
+## Halaman
 
-Tanpa build step. Cukup buka `index.html` di browser, atau jalankan server lokal:
+| URL | Isi |
+|---|---|
+| `/` | Beranda |
+| `/produk/` | Semua produk: filter tingkat gelap + tabel perbandingan yang bisa diurutkan |
+| `/v-kool-70/`, `/v-kool-40/`, `/v-kool-30/`, `/v-kool-x15/`, `/v-kool-vip/`, `/v-kool-10/`, `/v-kool-x05/` | Detail produk: spesifikasi, slider simulasi dengan/tanpa film, keunggulan, perbandingan seri terdekat |
+| `/diamond/` | V12 Diamond & Diamond Plus |
+| `/contact/` | Saluran kontak, form → WhatsApp (pilih marketing & tanggal datang), alamat, peta on-demand |
+
+URL produk dan kontak sama dengan situs lama, jadi peringkat SEO tidak hilang. URL lama lain diarahkan lewat `_redirects` (301).
+
+## Cara kerja
+
+```
+data/site.json        Info bisnis: nomor WA, tim marketing, alamat, jam buka, sosial, promo
+data/products.json    Data produk (spesifikasi VLT/TSER/VLR/UV, deskripsi, keunggulan)
+scripts/build.mjs     Generator: membuat halaman produk, /produk/, /diamond/, /contact/
+                      dan menyinkronkan header/footer/kartu produk di index.html
+index.html            Beranda (bagian di antara <!-- build:x --> diisi otomatis)
+assets/css/styles.css Design tokens + komponen
+assets/js/main.js     Progressive enhancement (menu, filter, sortir tabel, slider, form → WA, peta)
+assets/img/           Gambar WebP responsif
+_redirects            301 dari URL lama
+```
+
+Setelah mengubah data atau template, jalankan:
+
+```bash
+node scripts/build.mjs
+```
+
+Butuh Node.js 18+ dan tidak ada dependency. Untuk pratinjau lokal:
 
 ```bash
 python3 -m http.server 8000
@@ -15,27 +44,19 @@ python3 -m http.server 8000
 
 lalu buka http://localhost:8000.
 
-## Struktur
+## Mengedit konten
 
-```
-index.html            Beranda (HTML semantik, JSON-LD AutomotiveBusiness + FAQPage)
-assets/css/styles.css Design tokens + komponen (tanpa framework)
-assets/js/main.js     Progressive enhancement: menu, filter produk, form → WhatsApp, event analytics
-assets/img/           Gambar WebP responsif (dioptimasi dari aset situs lama)
-docs/AUDIT.md         Audit + arah desain + roadmap
-```
+- **Ganti promo:** ubah `promo` di `data/site.json` (ganti juga `id` supaya bar pengumuman muncul lagi bagi pengunjung yang pernah menutupnya). Teks bar pengumuman ada di fungsi `header()` di `scripts/build.mjs`.
+- **Jam operasional:** isi `hours` di `data/site.json`. Data ini otomatis tampil di halaman kontak dan di schema `openingHours`.
+- **Tambah/ubah produk:** edit `data/products.json` lalu build. Kartu di beranda, halaman detail, tabel, footer, dan form kontak ikut terbarui.
+- **Nomor WhatsApp utama:** `whatsapp` di `data/site.json` dan `WA_NUMBER` di `assets/js/main.js`.
 
 ## Prinsip
 
-- **Cepat:** ±0,1 MB di atas fold (situs lama ±33–56 MB). Tanpa jQuery/slider/video autoplay.
-- **Aksesibel (WCAG 2.1 AA):** kontras teks lolos, satu H1, target sentuh ≥44px, menu dan filter dengan ARIA, `prefers-reduced-motion`.
-- **Fokus konversi:** satu CTA utama, yaitu WhatsApp dengan pesan otomatis sesuai konteks, plus bar aksi cepat di mobile.
-
-## Mengedit konten
-
-- **Nomor WhatsApp utama:** cari `6281326527770` di `index.html` dan `WA_NUMBER` di `assets/js/main.js`.
-- **Produk:** setiap kartu `<li class="product">` memakai `data-tone` (`terang`/`sedang`/`gelap`) untuk filter dan `style="--vlt:.70"` untuk pratinjau tingkat gelap.
-- **Promo:** bar pengumuman (`data-announce`) dan section `#promo`. Jika promo berganti, ubah juga nilai `'hut25'` di `main.js` agar bar muncul lagi untuk pengunjung yang pernah menutupnya.
+- **Cepat:** ±0,1 MB di atas fold (situs lama ±33–56 MB). Tanpa jQuery, slider, atau video autoplay. Peta Google hanya dimuat bila diminta.
+- **Aksesibel (WCAG 2.1 AA):** kontras lolos, satu H1 per halaman, target sentuh ≥44px, ARIA pada menu, filter, dan tabel (`aria-sort`), `prefers-reduced-motion`.
+- **Fokus konversi:** setiap CTA membuka WhatsApp dengan pesan sesuai konteks. Klik dilacak sebagai event `wa_click` bila GA4/GTM terpasang.
+- **SEO:** title ≤60 dan description ≤155 karakter, canonical, Open Graph, JSON-LD (`AutomotiveBusiness`, `Product`, `ItemList`, `BreadcrumbList`, `ContactPage`, `FAQPage`).
 
 ## Perlu dikonfirmasi sebelum live
 
