@@ -46,11 +46,37 @@
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
+  /* Quick bar (mobile): muncul setelah CTA hero terlewati, sembunyi saat footer terlihat */
+  const quick = $('.quickbar');
+  if (quick && 'IntersectionObserver' in window) {
+    const cta = $('[data-hero-cta]') || $('main .page-hero__actions') || $('main h1');
+    const foot = $('.site-footer');
+    let pastCta = !cta; let footVisible = false;
+    const sync = () => quick.classList.toggle('is-shown', pastCta && !footVisible);
+    if (cta) new IntersectionObserver(([en]) => { pastCta = !en.isIntersecting && en.boundingClientRect.top < 0; sync(); }).observe(cta);
+    if (foot) new IntersectionObserver(([en]) => { footVisible = en.isIntersecting; sync(); }, { rootMargin: '0px 0px -40% 0px' }).observe(foot);
+    sync();
+  } else quick?.classList.add('is-shown');
+
+  /* Footer: akordeon hanya di mobile */
+  const mqMobile = window.matchMedia('(max-width: 759px)');
+  const setFooter = () => $$('.fnav').forEach((d) => {
+    d.open = !mqMobile.matches;
+    // Di desktop judul bukan kontrol: keluarkan dari urutan Tab
+    const sm = d.querySelector('summary');
+    if (mqMobile.matches) sm.removeAttribute('tabindex'); else sm.setAttribute('tabindex', '-1');
+  });
+  setFooter();
+  mqMobile.addEventListener('change', setFooter);
+  $$('.fnav summary').forEach((sm) => sm.addEventListener('click', (e) => { if (!mqMobile.matches) e.preventDefault(); }));
+
   /* Menu mobile */
   const toggle = $('[data-nav-toggle]');
   const menu = $('[data-nav-menu]');
   const setMenu = (open) => {
     toggle.setAttribute('aria-expanded', String(open));
+    // Panel menu mulai tepat di bawah header (bar pengumuman bisa menggeser header)
+    if (open) menu.style.top = `${Math.max(0, header.getBoundingClientRect().bottom)}px`;
     menu.classList.toggle('is-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
     if (open) header?.classList.remove('is-hidden');

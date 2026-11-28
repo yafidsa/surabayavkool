@@ -135,7 +135,7 @@ function header(depth, current = '') {
   return `<a class="skip-link" href="#main">Langsung ke konten</a>
   <div class="announce" data-announce="${site.promo.id}" hidden>
     <div class="container announce__inner">
-      <p><strong>HUT ke-25<span class="hide-sm"> V-KOOL Kedungsari</span>:</strong> diskon hingga 30% + cashback Rp250.000. <a href="${p.home('#promo')}">Lihat promo</a></p>
+      <p><strong>HUT ke-25<span class="hide-sm"> V-KOOL Kedungsari</span>:</strong> diskon hingga 30%<span class="hide-sm"> + cashback Rp250.000</span>. <a href="${p.home('#promo')}">Lihat promo</a></p>
       <button class="announce__close" type="button" aria-label="Tutup pengumuman" data-announce-close>${icon('x')}</button>
     </div>
   </div>
@@ -166,31 +166,31 @@ function footer(depth) {
           <a class="btn btn--wa mt-5" href="${wa('Halo V-KOOL Kedungsari, saya ingin konsultasi.')}" ${ext} data-wa-source="footer">${icon('wa')}Chat WhatsApp</a>
         </div>
         <div class="site-footer__cols">
-          <nav aria-label="Produk">
-            <h2 class="footer__title">Kaca film mobil</h2>
-            <ul>
+          <details class="fnav" open>
+            <summary class="footer__title">Kaca film mobil${icon('plus')}</summary>
+            <nav aria-label="Produk"><ul>
 ${byDarkness.map((x) => `              <li><a href="${p.page(x.slug)}">${x.name}</a></li>`).join('\n')}
               <li><a href="${p.page('diamond')}">V12 Diamond</a></li>
-            </ul>
-          </nav>
-          <nav aria-label="Layanan">
-            <h2 class="footer__title">Layanan</h2>
-            <ul>
+            </ul></nav>
+          </details>
+          <details class="fnav" open>
+            <summary class="footer__title">Layanan${icon('plus')}</summary>
+            <nav aria-label="Layanan"><ul>
               <li><a href="${p.page('produk')}">Bandingkan kaca film</a></li>
 ${services.map((s) => `              <li><a href="${p.page(s.slug)}">${s.name}</a></li>`).join('\n')}
-            </ul>
-          </nav>
-          <nav aria-label="Info">
-            <h2 class="footer__title">Info</h2>
-            <ul>
+            </ul></nav>
+          </details>
+          <details class="fnav" open>
+            <summary class="footer__title">Info${icon('plus')}</summary>
+            <nav aria-label="Info"><ul>
               <li><a href="${p.page('tentang')}">Tentang kami</a></li>
               <li><a href="${p.page('portfolio')}">Portofolio</a></li>
               <li><a href="${p.page('blog')}">Blog</a></li>
               <li><a href="${p.home('#promo')}">Promo</a></li>
               <li><a href="${p.home('#faq')}">FAQ</a></li>
-            </ul>
-          </nav>
-          <div>
+            </ul></nav>
+          </details>
+          <div class="site-footer__contact-col">
             <h2 class="footer__title">Kontak</h2>
             <ul class="site-footer__contact">
               <li>${icon('pin')}<span>${site.address.lines.join('<br>')}</span></li>
@@ -315,7 +315,7 @@ const NEEDS = [
   ['photo/privacy-mirror', 'privacy', 'Butuh privasi?', 'Gelap, dengan 96% panas inframerah ditolak.', 'v-kool-vip'],
   ['photo/sunroof', 'sun', 'Ingin kabin tetap terang?', 'Bening seperti tanpa film, tetap sejuk.', 'v-kool-70'],
 ];
-const needs = (p) => `<ul class="needs">
+const needs = (p) => `<ul class="needs" tabindex="0" aria-label="Rekomendasi berdasarkan kebutuhan, geser untuk melihat semua">
 ${NEEDS.map(([im, ic, t, d, slug]) => { const x = products.find((y) => y.slug === slug); return `          <li class="need"><a href="${p.page(slug)}">${img(p, im, { alt: '', sizes: '(min-width: 900px) 33vw, 90vw', max: 800 })}<span class="need__body"><span class="need__icon">${icon(ic)}</span><strong class="need__q">${t}</strong><span>${d}</span><span class="need__pick">${x.name} · VLT ${fmt(x.specs.vlt)}% · TSER ${fmt(x.specs.tser)}% ${icon('arrow')}</span></span></a></li>`; }).join('\n')}
         </ul>`;
 
@@ -339,9 +339,9 @@ const diagram = () => `<figure class="diagram" data-animate>
             <text x="372" y="176" font-family="IBM Plex Mono, monospace" font-size="13" fill="#a87a08">Cahaya tampak masuk</text>
           </svg>
           <ul class="diagram__legend">
-            <li><span><i class="key" style="background:#d9663a"></i>Inframerah</span><strong>hingga 98%</strong>ditolak</li>
+            <li><span><i class="key" style="background:#d9663a"></i>Inframerah</span><strong><small>hingga</small> 98%</strong>ditolak</li>
             <li><span><i class="key" style="background:#7a5cc8"></i>Ultraviolet</span><strong>99%</strong>diblok</li>
-            <li><span><i class="key" style="background:#e9b949"></i>Cahaya tampak</span><strong>hingga 70%</strong>diteruskan</li>
+            <li><span><i class="key" style="background:#e9b949"></i>Cahaya tampak</span><strong><small>hingga</small> 70%</strong>diteruskan</li>
           </ul>
         </figure>`;
 
@@ -473,7 +473,7 @@ function homePage() {
         ${label('', `${icon('badge')}Dealer resmi V-KOOL · Surabaya · sejak 2000`)}
         <h1 id="hero-title" class="h1 mt-5">Kabin sejuk, pandangan tetap jernih.</h1>
         <p class="lead">Kaca film V-KOOL asli, dipasang teknisi berpengalaman di workshop kami di Jl. Kedungsari. Konsultasi gratis, selesai dalam hitungan jam.</p>
-        <div class="hero__actions">
+        <div class="hero__actions" data-hero-cta>
           <a class="btn btn--wa btn--lg" href="${wa('Halo V-KOOL Kedungsari, saya ingin konsultasi dan cek harga kaca film.')}" ${ext} data-wa-source="hero">${icon('wa')}Cek harga via WhatsApp</a>
           <a class="btn btn--ghost btn--lg" href="#produk">Pilih kaca film ${icon('arrow-down', 'icon--arrow')}</a>
         </div>
@@ -546,7 +546,7 @@ ${svcRows.map((r) => `          <article class="svc">
               <p>${esc(r.s.lead)}</p>
               <ul class="mini-features">${r.feats.map(([ic, t]) => `<li>${icon(ic)}${esc(t)}</li>`).join('')}</ul>
               <div class="page-hero__actions">
-                <a class="btn btn--accent" href="${p.page(r.s.slug)}">Pelajari ${esc(r.s.short)} ${icon('arrow', 'icon--arrow')}</a>
+                <a class="btn btn--accent" href="${p.page(r.s.slug)}">Pelajari<span class="sm-sr"> ${esc(r.s.short)}</span> ${icon('arrow', 'icon--arrow')}</a>
                 <a class="btn btn--ghost" href="${wa(r.s.cta.wa)}" ${ext} data-wa-source="home-${r.s.key}">${icon('wa')}Tanya harga</a>
               </div>
             </div>
@@ -565,7 +565,7 @@ ${svcRows.map((r) => `          <article class="svc">
           <p class="sec-head__side">Dealer resmi V-KOOL sejak tahun 2000. Workshop sendiri dengan coating bay, ruang tunggu nyaman, dan tim yang juga mengerjakan proyek gedung.</p>
         </header>
         <dl class="stats">
-          <div class="stat"><dt class="sr-only">Tahun berdiri</dt><dd class="stat__num" data-count="2000">2000</dd><dd class="stat__label">Tahun berdiri</dd></div>
+          <div class="stat"><dt class="sr-only">Tahun berdiri</dt><dd class="stat__num">2000</dd><dd class="stat__label">Tahun berdiri</dd></div>
           <div class="stat"><dt class="sr-only">Pengalaman</dt><dd class="stat__num"><span data-count="25">25</span> th</dd><dd class="stat__label">Pengalaman pemasangan</dd></div>
           <div class="stat"><dt class="sr-only">Seri kaca film</dt><dd class="stat__num" data-count="${products.length}">${products.length}</dd><dd class="stat__label">Seri kaca film mobil + Diamond</dd></div>
           <div class="stat"><dt class="sr-only">Proyek gedung</dt><dd class="stat__num" data-count="${portfolio.length}">${portfolio.length}</dd><dd class="stat__label">Gedung di portofolio V-KOOL</dd></div>
@@ -622,7 +622,7 @@ ${svcRows.map((r) => `          <article class="svc">
           <h2 id="blog-title" class="h2">Tips &amp; panduan terbaru</h2>
           <p class="sec-head__side"><a class="link" href="${p.page('blog')}">Semua ${posts.length} artikel ${icon('arrow')}</a></p>
         </header>
-        <div class="posts">
+        <div class="posts posts--rail" tabindex="0" role="region" aria-label="Artikel terbaru, geser untuk melihat semua">
           ${posts.slice(0, 3).map((x) => postCard(x, p)).join('\n          ')}
         </div>
       </div>
@@ -1027,10 +1027,10 @@ ${x.performance ? `
       <div class="container">
         <header class="sec-head sec-head--split">${label('03', 'Teruji standar internasional')}<h2 id="uji-title" class="h2">${x.performance.title}</h2><p class="sec-head__side">${esc(x.performance.note)}</p></header>
         <div class="table-wrap" role="region" aria-labelledby="uji-title" tabindex="0">
-          <table class="spec-table spec-table--wrap">
+          <table class="spec-table spec-table--wrap spec-table--stack">
             <thead><tr>${x.performance.columns.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
             <tbody>
-${x.performance.rows.map(([a, ...r]) => `              <tr><th scope="row">${esc(a)}</th>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('\n')}
+${x.performance.rows.map(([a, ...r]) => `              <tr><th scope="row">${esc(a)}</th>${r.map((v, i) => `<td data-label="${esc(x.performance.columns[i + 1])}">${esc(v)}</td>`).join('')}</tr>`).join('\n')}
             </tbody>
           </table>
         </div>
@@ -1103,7 +1103,7 @@ function tentangPage() {
     <section class="section" aria-labelledby="ws-title">
       <div class="container">
         <dl class="stats">
-          <div class="stat"><dt class="sr-only">Tahun berdiri</dt><dd class="stat__num" data-count="2000">2000</dd><dd class="stat__label">Tahun berdiri</dd></div>
+          <div class="stat"><dt class="sr-only">Tahun berdiri</dt><dd class="stat__num">2000</dd><dd class="stat__label">Tahun berdiri</dd></div>
           <div class="stat"><dt class="sr-only">Pengalaman</dt><dd class="stat__num"><span data-count="25">25</span> th</dd><dd class="stat__label">Pengalaman</dd></div>
           <div class="stat"><dt class="sr-only">Seri</dt><dd class="stat__num" data-count="${products.length}">${products.length}</dd><dd class="stat__label">Seri kaca film mobil</dd></div>
           <div class="stat"><dt class="sr-only">Layanan</dt><dd class="stat__num" data-count="${services.length + 1}">${services.length + 1}</dd><dd class="stat__label">Layanan perlindungan</dd></div>
@@ -1334,7 +1334,7 @@ ${x.image ? `      <div class="container">${img(p, `blog/${x.image}`, { cls: 'ar
     <section class="section" data-theme="ink" aria-labelledby="terkait-title">
       <div class="container">
         <header class="sec-head sec-head--split">${label('', 'Baca juga')}<h2 id="terkait-title" class="h2">Artikel terkait</h2><p class="sec-head__side"><a class="link" href="${p.page('blog')}">Semua artikel ${icon('arrow')}</a></p></header>
-        <div class="posts">${related.map((y) => postCard(y, p)).join('')}</div>
+        <div class="posts posts--rail" tabindex="0" role="region" aria-label="Artikel terkait, geser untuk melihat semua">${related.map((y) => postCard(y, p)).join('')}</div>
       </div>
     </section>`;
   return shell({
