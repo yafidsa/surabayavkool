@@ -235,3 +235,26 @@ Semua halaman layanan punya CTA WhatsApp dengan pesan sesuai layanan, tombol "Is
 - Foto proyek kaca film gedung asli, untuk menggantikan simulator.
 - Konfirmasi langkah pengerjaan PPF dan coating. Langkah ini disusun dari praktik umum karena situs lama hanya menampilkan video.
 - Pilihan paket atau area PPF (full body, front, dll.), bila ada.
+
+---
+
+## Fase 4: Tentang, Portofolio, Blog
+
+### Masalah di halaman lama
+- **`/tentang/`**: hanya dua paragraf. **`/penghargaan/`** hanya judul + 7 logo tanpa keterangan apa pun.
+- **`/portfolio/`**: 30 foto 232×232 px. Nama proyek dan seri film **tertulis di dalam gambar**, jadi tidak bisa dicari, dibaca pembaca layar, maupun diindeks Google. Tidak ada filter.
+- **`/blog-posts/`**: kartu artikel di beranda tampil hitam (gambar gagal dimuat). Ada tombol "Load More" berbasis JavaScript, judul ditulis HURUF BESAR SEMUA, dan penulisan merek tidak konsisten ("V-Kool", "Vkool", "V-KOOL").
+
+### Solusi
+| Halaman | Yang dibuat |
+|---|---|
+| `/tentang/` | Hero, angka (sejak 2000, 25 tahun, 7 seri, 4 layanan), workshop dengan 2 foto asli, merek V-KOOL & teknologi XIR, **penghargaan dengan keterangan** (`#penghargaan`, `/penghargaan/` di-redirect ke sini), ulasan, tautan lanjutan. JSON-LD `AboutPage`. |
+| `/portfolio/` | 30 proyek dengan **nama, lokasi, jenis bangunan, dan seri film sebagai teks HTML** (ditranskripsi dari gambar; caption di gambar dipotong), filter per seri (70, 40, VIP, iQUE 53, iQUE 73, X05/X15), angka ringkas, CTA proyek. |
+| `/blog/` | Artikel terbaru sebagai featured, filter topik (Kaca film / PPF / Coating), 19 kartu artikel yang seluruh areanya bisa diklik. `/blog-posts/` di-redirect ke sini. |
+| 20 artikel | **Dimigrasi dari WordPress ke URL yang sama**: HTML dibersihkan (tanpa class/div Gutenberg), H1 di dalam konten diturunkan jadi H2, link internal ditulis ulang ke halaman baru, judul huruf besar dinormalkan, merek diseragamkan jadi "V-KOOL". Ditambah daftar isi otomatis (sticky di desktop), estimasi waktu baca, CTA WhatsApp sesuai topik, tombol bagikan via WhatsApp, 3 artikel terkait, dan JSON-LD `BlogPosting`. |
+
+Tambahan: navigasi utama menjadi Layanan · Produk · Portofolio · Tentang · Blog · Kontak (Promo tetap lewat bar pengumuman, FAQ di footer). Beranda mendapat section 3 artikel terbaru. `sitemap.xml` (37 URL) dan `robots.txt` dibuat otomatis.
+
+**Catatan kejujuran konten:** portofolio adalah proyek gedung yang **memakai kaca film V-KOOL/iQUE** (sebagian besar di Jakarta), bukan otomatis proyek yang dikerjakan V-KOOL Kedungsari. Halaman menuliskannya demikian. Penghargaan juga diberi label sebagai **penghargaan merek V-KOOL secara global**. Bila ada proyek gedung yang dikerjakan langsung di Surabaya/Jawa Timur, sebaiknya ditambahkan sebagai prioritas.
+
+**Perlu dari pemilik bisnis:** foto portofolio resolusi lebih tinggi (yang sekarang hanya 232 px), foto proyek lokal Surabaya, dan konfirmasi daftar penghargaan yang ingin ditampilkan.

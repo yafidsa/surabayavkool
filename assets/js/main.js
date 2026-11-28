@@ -44,20 +44,27 @@
     window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
   }
 
-  /* Filter produk */
-  const status = $('[data-filter-status]');
-  const products = $$('[data-products] > li');
-  $$('[data-filter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter;
-      $$('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      let shown = 0;
-      products.forEach((p) => {
-        const match = f === 'all' || p.dataset.tone === f || p.dataset.tone === 'all';
-        p.hidden = !match;
-        if (match) shown += 1;
+  /* Filter generik: <div class="filter" data-filter-group="[selector daftar]">.
+     Item cocok bila data-tags/data-tone memuat nilai filter, atau bertanda "all". */
+  $$('.filter').forEach((group) => {
+    const list = $(group.dataset.filterGroup || '[data-products]');
+    if (!list) return;
+    const items = [...list.children];
+    const status = group.nextElementSibling?.matches('[data-filter-status]') ? group.nextElementSibling : null;
+    const noun = group.dataset.noun || 'produk';
+    $$('[data-filter]', group).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        $$('[data-filter]', group).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let shown = 0;
+        items.forEach((it) => {
+          const tags = (it.dataset.tags || it.dataset.tone || '').split(' ');
+          const match = f === 'all' || tags.includes(f) || tags.includes('all');
+          it.hidden = !match;
+          if (match) shown += 1;
+        });
+        if (status) status.textContent = `Menampilkan ${shown} ${noun}`;
       });
-      if (status) status.textContent = `Menampilkan ${shown} produk`;
     });
   });
 
@@ -110,7 +117,7 @@
 
   /* Reveal saat discroll (dihormati: prefers-reduced-motion) */
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const items = $$('.section__head, .service, .product, .step, .review, .promo, .combo, .about__media, .feature-grid li, .mini-product, .channel, .tier, .cta-band');
+    const items = $$('.section__head, .service, .product, .step, .review, .promo, .combo, .about__media, .feature-grid li, .mini-product, .channel, .tier, .cta-band, .post-card, .project, .award');
     items.forEach((el) => el.classList.add('reveal'));
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });

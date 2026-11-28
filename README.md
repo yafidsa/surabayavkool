@@ -15,9 +15,12 @@ Redesain [surabaya-vkool.com](https://surabaya-vkool.com/) berdasarkan audit UI/
 | `/ppf/` | Paint Protection Film: 6 teknologi (Aqua-Coat, Tru-Heal, dll.), tabel hasil uji ASTM/SAE, proses pemasangan |
 | `/coating/` | Nano Ceramic Coating VProTec: diagram dengan/tanpa coating, 7 manfaat, proses |
 | `/kaca-film-arsitektur/` | Kaca film gedung & rumah (iQUE by V-KOOL): simulator jendela, manfaat, studi kasus apartemen, proses survei |
+| `/tentang/` | Cerita dealer sejak 2000, workshop, teknologi XIR, 7 penghargaan merek V-KOOL (`#penghargaan`), ulasan |
+| `/portfolio/` | 30 proyek gedung V-KOOL & iQUE, filter per seri kaca film |
+| `/blog/` + 20 artikel | Semua artikel dari situs lama dimigrasi ke URL yang sama; filter topik, daftar isi, artikel terkait |
 | `/contact/` | Saluran kontak, form → WhatsApp (pilih marketing & tanggal datang), alamat, peta on-demand |
 
-URL produk dan kontak sama dengan situs lama, jadi peringkat SEO tidak hilang. URL lama lain diarahkan lewat `_redirects` (301).
+URL semua halaman dan artikel sama dengan situs lama, jadi peringkat SEO tidak hilang. URL lama lain diarahkan lewat `_redirects` (301).
 
 ## Cara kerja
 
@@ -25,6 +28,8 @@ URL produk dan kontak sama dengan situs lama, jadi peringkat SEO tidak hilang. U
 data/site.json        Info bisnis: nomor WA, tim marketing, alamat, jam buka, sosial, promo
 data/products.json    Data produk (spesifikasi VLT/TSER/VLR/UV, deskripsi, keunggulan)
 data/services.json    Data layanan (PPF, coating, kaca film gedung)
+data/portfolio.json   30 proyek gedung (nama, lokasi, seri film, jenis bangunan)
+data/blog.json        20 artikel (dimigrasi dari WordPress: HTML dibersihkan, link ditulis ulang)
 scripts/build.mjs     Generator: membuat halaman produk, layanan, /produk/, /diamond/, /contact/
                       dan menyinkronkan header/footer/kartu produk di index.html
 index.html            Beranda (bagian di antara <!-- build:x --> diisi otomatis)
@@ -32,6 +37,7 @@ assets/css/styles.css Design tokens + komponen
 assets/js/main.js     Progressive enhancement (menu, filter, sortir tabel, slider, form → WA, peta)
 assets/img/           Gambar WebP responsif
 _redirects            301 dari URL lama
+sitemap.xml, robots.txt  Dibuat otomatis oleh build
 ```
 
 Setelah mengubah data atau template, jalankan:
@@ -54,6 +60,8 @@ lalu buka http://localhost:8000.
 - **Jam operasional:** isi `hours` di `data/site.json`. Data ini otomatis tampil di halaman kontak dan di schema `openingHours`.
 - **Tambah/ubah produk:** edit `data/products.json` lalu build. Kartu di beranda, halaman detail, tabel, footer, dan form kontak ikut terbarui.
 - **Layanan:** edit `data/services.json`. Tombol "Isi form penawaran" membuka `/contact/?layanan=<key>` dengan pilihan layanan yang sudah terisi.
+- **Artikel baru:** tambahkan objek ke `data/blog.json` (`slug`, `title`, `date`, `excerpt`, `topic`: `kaca-film`/`ppf`/`coating`, `words`, `image`, `html`), taruh gambar `assets/img/blog/<image>-640.webp` dan `-1200.webp`, lalu build. Artikel otomatis muncul di /blog/, beranda, artikel terkait, dan sitemap.
+- **Proyek portofolio:** tambahkan ke `data/portfolio.json` + gambar di `assets/img/portfolio/`.
 - **Nomor WhatsApp utama:** `whatsapp` di `data/site.json` dan `WA_NUMBER` di `assets/js/main.js`.
 
 ## Prinsip

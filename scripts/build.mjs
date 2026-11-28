@@ -17,9 +17,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = JSON.parse(readFileSync(join(ROOT, 'data/site.json'), 'utf8'));
 const products = JSON.parse(readFileSync(join(ROOT, 'data/products.json'), 'utf8'));
 const services = JSON.parse(readFileSync(join(ROOT, 'data/services.json'), 'utf8'));
+const posts = JSON.parse(readFileSync(join(ROOT, 'data/blog.json'), 'utf8')).sort((a, b) => b.date.localeCompare(a.date));
+const portfolio = JSON.parse(readFileSync(join(ROOT, 'data/portfolio.json'), 'utf8'));
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Cegah 'V-KOOL' terpotong antarbaris di judul */
+const nb = (s) => String(s).replace(/V-KOOL/g, '<span class="nowrap">V-KOOL</span>');
 const fmt = (n) => String(n).replace('.', ',');
 const wa = (text, num = site.whatsapp) => `https://wa.me/${num}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 const icon = (id) => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${id}"/></svg>`;
@@ -75,9 +79,9 @@ function header(depth, current = '') {
   const items = [
     ['layanan', 'Layanan', p.home('#layanan')],
     ['produk', 'Produk', p.page('produk')],
-    ['promo', 'Promo', p.home('#promo')],
-    ['tentang', 'Tentang', p.home('#tentang')],
-    ['faq', 'FAQ', p.home('#faq')],
+    ['portofolio', 'Portofolio', p.page('portfolio')],
+    ['tentang', 'Tentang', p.page('tentang')],
+    ['blog', 'Blog', p.page('blog')],
     ['kontak', 'Kontak', p.page('contact')],
   ];
   return `<a class="skip-link" href="#main">Langsung ke konten</a>
@@ -141,6 +145,9 @@ ${services.map((s) => `          <li><a href="${p.page(s.slug)}">${s.name}</a></
         <nav aria-label="Navigasi info">
           <h2 class="footer__title">Info</h2>
           <ul>
+            <li><a href="${p.page('tentang')}">Tentang kami</a></li>
+            <li><a href="${p.page('portfolio')}">Portofolio</a></li>
+            <li><a href="${p.page('blog')}">Blog</a></li>
             <li><a href="${p.home('#promo')}">Promo</a></li>
             <li><a href="${p.home('#faq')}">FAQ</a></li>
             <li><a href="${p.page('contact')}">Kontak &amp; lokasi</a></li>
@@ -902,7 +909,7 @@ ${x.uses.map((u) => `            <li>${icon('check')}${esc(u)}</li>`).join('\n')
       <div class="container p-hero__grid">
         <div class="p-hero__text">
           <p class="kicker">${esc(x.kicker)}</p>
-          <h1 id="p-title" class="display">${esc(x.title)}</h1>
+          <h1 id="p-title" class="display">${nb(esc(x.title))}</h1>
           <p class="lead">${esc(x.lead)}</p>
           <div class="hero__actions">
             ${waBtn()}
@@ -1006,8 +1013,391 @@ ${others.map((y) => `          <li><a class="svc-link" href="${p.page(y.slug)}">
   });
 }
 
+/* ---------- shared: filter, tanggal, blog card ---------- */
+const filterGroup = (label, target, options, noun) => `<div class="filter" role="group" aria-label="${label}" data-filter-group="${target}" data-noun="${noun}">
+${options.map(([v, l], i) => `          <button type="button" class="filter__btn" aria-pressed="${i === 0}" data-filter="${v}">${l}</button>`).join('\n')}
+        </div>
+        <p class="sr-only" aria-live="polite" data-filter-status></p>`;
+
+const dateID = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+const readMin = (w) => Math.max(1, Math.round(w / 200));
+const topicLabel = { 'kaca-film': 'Kaca film', ppf: 'PPF', coating: 'Coating' };
+const topicPage = { 'kaca-film': ['produk', 'Lihat pilihan kaca film'], ppf: ['ppf', 'Pelajari PPF V-KOOL'], coating: ['coating', 'Pelajari coating VProTec'] };
+
+function blogCard(x, depth, { featured = false, h = 'h3' } = {}) {
+  const p = P(depth);
+  const img = x.image
+    ? `<img src="${p.asset(`img/blog/${x.image}-${featured ? 1200 : 640}.webp`)}"${featured ? ` srcset="${p.asset(`img/blog/${x.image}-640.webp`)} 640w, ${p.asset(`img/blog/${x.image}-1200.webp`)} 1200w" sizes="(min-width: 960px) 55vw, 100vw"` : ''} width="${featured ? 1200 : 640}" height="${featured ? 675 : 360}" loading="${featured ? 'eager' : 'lazy'}" alt="">`
+    : '<span class="post-card__ph" aria-hidden="true"></span>';
+  return `<li class="post-card${featured ? ' post-card--featured' : ''}" data-tags="${x.topic}">
+            <div class="post-card__media">${img}</div>
+            <div class="post-card__body">
+              <p class="post-card__meta"><span class="tag tag--${x.topic}">${topicLabel[x.topic]}</span><time datetime="${x.date}">${dateID(x.date)}</time></p>
+              <${h} class="post-card__title"><a href="${p.page(x.slug)}">${esc(x.title)}</a></${h}>
+              ${featured ? `<p class="post-card__excerpt">${esc(x.excerpt)}</p>` : ''}
+              <p class="post-card__read">${readMin(x.words)} menit baca</p>
+            </div>
+          </li>`;
+}
+
+const latestPosts = (depth, n = 3) => `<ul class="posts">
+          ${posts.slice(0, n).map((x) => blogCard(x, depth)).join('\n          ')}
+        </ul>`;
+
+/* ---------- page: tentang ---------- */
+const awards = [
+  ['image-77', 'ISO 9001:2000', 'Sistem manajemen mutu terdaftar'],
+  ['image-79', 'Popular Science', 'Top 100 Invention of the Millennium (1999)'],
+  ['image-80', 'Superbrands', 'Singapore’s Choice 2002/2003'],
+  ['image-81', 'Auto Bild', 'Award 2009'],
+  ['image-82', 'ENERGY STAR', 'Program efisiensi energi'],
+  ['image-83', 'TFM 2003', 'Readers’ Choice Award Winner'],
+  ['image-84', 'Top Brand', 'Merek pilihan konsumen'],
+];
+const aboutReviews = [
+  ['Saya selalu memasang kaca film V-KOOL di sini. Teknisinya sudah sangat berpengalaman, pemasangannya bagus dan rapi.', 'Liongky Sidharta'],
+  ['Pelayanan baik dan sales menjelaskan dengan detail. Sudah langganan, dealer resmi di Surabaya terlama.', 'Vanessa Valerienne'],
+  ['Pasang kaca film di sini sudah pasti terjamin ori, pelayanan ramah dan cepat, ruang tunggu nyaman.', 'Theresia Evelyn'],
+];
+
+function tentangPage() {
+  const depth = 1;
+  const p = P(depth);
+  const main = `    ${breadcrumb(depth, [['Tentang', '']])}
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="container">
+        <p class="kicker">Tentang kami</p>
+        <h1 id="page-title" class="display">Dealer resmi ${nb('V-KOOL')} di Surabaya sejak 2000</h1>
+        <p class="lead">V-KOOL Kedungsari adalah dealer resmi terpercaya produk-produk V-KOOL yang telah berdiri sejak tahun 2000. Dengan teknisi berpengalaman dan ahli di bidangnya, kami terus berkomitmen memberikan pelayanan terbaik kepada setiap pelanggan.</p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Kami dalam angka">
+      <div class="container">
+        <dl class="stats__grid">
+          <div class="stat"><dt>Berdiri sejak</dt><dd><span class="stat__num">2000</span></dd></div>
+          <div class="stat"><dt>Pengalaman</dt><dd><span class="stat__num">25</span> tahun</dd></div>
+          <div class="stat"><dt>Seri kaca film mobil</dt><dd><span class="stat__num">${products.length}</span> + Diamond</dd></div>
+          <div class="stat"><dt>Layanan perlindungan</dt><dd><span class="stat__num">${services.length + 1}</span> layanan</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="workshop-title">
+      <div class="container split split--media">
+        <div>
+          <p class="kicker">Workshop Kedungsari</p>
+          <h2 id="workshop-title" class="h2">Dikerjakan di workshop sendiri, bukan di pinggir jalan</h2>
+          <p class="section__intro">Mobil Anda dikerjakan di area kerja tertutup yang bersih, lengkap dengan coating bay khusus. Sambil menunggu, Anda bisa bersantai di ruang tunggu kami yang nyaman.</p>
+          <ul class="checklist checklist--plain">
+            <li>${icon('check')}<span>Produk asli dari dealer resmi V-KOOL</span></li>
+            <li>${icon('check')}<span>Teknisi berpengalaman sejak tahun 2000</span></li>
+            <li>${icon('check')}<span>Coating bay dan area detailing khusus</span></li>
+            <li>${icon('check')}<span>Ruang tunggu nyaman</span></li>
+          </ul>
+        </div>
+        <div class="gallery-2">
+          <img src="${p.asset('img/studio-coating-bay-600.webp')}" srcset="${p.asset('img/studio-coating-bay-600.webp')} 600w, ${p.asset('img/studio-coating-bay-1000.webp')} 1000w" sizes="(min-width: 960px) 22vw, 50vw" width="600" height="800" loading="lazy" alt="Coating bay di workshop V-KOOL Kedungsari">
+          <img src="${p.asset('img/studio-detail-600.webp')}" srcset="${p.asset('img/studio-detail-600.webp')} 600w, ${p.asset('img/studio-detail-1000.webp')} 1000w" sizes="(min-width: 960px) 22vw, 50vw" width="600" height="800" loading="lazy" alt="Area detailing di workshop V-KOOL Kedungsari">
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--raised" aria-labelledby="merek-title">
+      <div class="container about">
+        <div class="about__text">
+          <p class="kicker">Tentang merek V-KOOL</p>
+          <h2 id="merek-title" class="h2">Teknologi kaca film kelas dunia</h2>
+          <p>V-KOOL, sebuah merek dari Eastman Chemical Company, diakui secara global sebagai pemimpin dalam industri kaca film sputtered spectrally-selective untuk kaca otomotif dan arsitektural. Kualitas dan keandalannya sudah dibuktikan ratusan ribu pelanggan di seluruh Indonesia.</p>
+          <ul class="features">
+            <li><h3 class="h4">Teknologi XIR</h3><p>Inti performa penolak panas V-KOOL: proses sputtering eksklusif.</p></li>
+            <li><h3 class="h4">Silicon Valley, AS</h3><p>Tempat teknologi XIR dikembangkan.</p></li>
+            <li><h3 class="h4">Dresden, Jerman</h3><p>Tempat teknologi tersebut diimplementasikan dalam produksi.</p></li>
+            <li><h3 class="h4">Spectrally-selective</h3><p>Menolak panas inframerah, tetap meneruskan cahaya tampak.</p></li>
+          </ul>
+        </div>
+        <div class="about__media">
+          <img src="${p.asset('img/hero-tinting-800.webp')}" width="800" height="533" loading="lazy" alt="Pemasangan kaca film pada jendela mobil">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="penghargaan" aria-labelledby="award-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="kicker kicker--gold">Penghargaan &amp; pengakuan</p>
+          <h2 id="award-title" class="h2">Diakui di tingkat internasional</h2>
+          <p class="section__intro">Penghargaan dan sertifikasi yang diraih merek V-KOOL secara global.</p>
+        </header>
+        <ul class="awards">
+${awards.map(([img, t, d]) => `          <li class="award"><span class="award__logo"><img src="${p.asset(`img/awards/${img}.webp`)}" width="120" height="120" loading="lazy" alt=""></span><h3 class="h4">${t}</h3><p>${d}</p></li>`).join('\n')}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--raised" aria-labelledby="ulasan-title">
+      <div class="container">
+        <header class="section__head section__head--split">
+          <div>
+            <p class="kicker">Ulasan pelanggan</p>
+            <h2 id="ulasan-title" class="h2">Dipercaya pelanggan Surabaya</h2>
+          </div>
+          <a class="link-arrow" href="${site.mapsUrl}" ${ext}>Baca semua ulasan di Google</a>
+        </header>
+        <ul class="reviews">
+${aboutReviews.map(([q, n]) => `          <li class="review"><blockquote><p>“${q}”</p></blockquote><p class="review__by">${n}</p></li>`).join('\n')}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="lanjut-title">
+      <div class="container">
+        <h2 id="lanjut-title" class="sr-only">Jelajahi lebih lanjut</h2>
+        <ul class="svc-links">
+          <li><a class="svc-link" href="${p.page('portfolio')}"><span class="svc-link__name">Portofolio gedung</span><span class="svc-link__meta">${portfolio.length} proyek kaca film V-KOOL</span></a></li>
+          <li><a class="svc-link" href="${p.page('produk')}"><span class="svc-link__name">Produk kaca film</span><span class="svc-link__meta">Bandingkan ${products.length} seri</span></a></li>
+          <li><a class="svc-link" href="${p.page('contact')}"><span class="svc-link__name">Kunjungi workshop</span><span class="svc-link__meta">Jl. Kedungsari No.105</span></a></li>
+        </ul>
+      </div>
+    </section>`;
+
+  return shell({
+    depth,
+    current: 'tentang',
+    path: 'tentang/',
+    title: 'Tentang Kami: Dealer Resmi V-KOOL Surabaya sejak 2000',
+    description: 'V-KOOL Kedungsari, dealer resmi V-KOOL di Surabaya sejak 2000. Workshop sendiri, teknisi berpengalaman, dan teknologi kaca film XIR kelas dunia.',
+    jsonld: [
+      { '@context': 'https://schema.org', '@type': 'AboutPage', url: `${site.url}/tentang/`, about: { '@type': 'AutomotiveBusiness', '@id': `${site.url}/#business`, name: `${site.name} Surabaya`, foundingDate: '2000' } },
+      breadcrumbLd([['Tentang', 'tentang/']]),
+    ],
+    main,
+  });
+}
+
+/* ---------- page: portofolio ---------- */
+const filmLabel = { 70: 'V-KOOL 70', 40: 'V-KOOL 40', vip: 'V-KOOL VIP', ique53: 'iQUE 53', ique73: 'iQUE 73', x05: 'V-KOOL X05', x15: 'V-KOOL X15' };
+
+function portfolioPage() {
+  const depth = 1;
+  const p = P(depth);
+  const cities = new Set(portfolio.map((x) => x.location.split(',').pop().trim()));
+  const types = new Set(portfolio.map((x) => x.type));
+  const opts = [['all', 'Semua'], ['70', 'V-KOOL 70'], ['40', 'V-KOOL 40'], ['vip', 'VIP'], ['ique53', 'iQUE 53'], ['ique73', 'iQUE 73'], ['x', 'X05 / X15']];
+  const tags = (x) => [...x.films, ...(x.films.some((f) => f.startsWith('x')) ? ['x'] : [])].join(' ');
+
+  const main = `    ${breadcrumb(depth, [['Portofolio', '']])}
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="container">
+        <p class="kicker">Portofolio kaca film gedung</p>
+        <h1 id="page-title" class="display">Dipakai gedung-gedung ternama di Indonesia</h1>
+        <p class="lead">Kaca film V-KOOL tidak hanya menolak panas matahari, tetapi juga membantu menurunkan biaya AC. Tetap bening sehingga cahaya alami tidak hilang, serta melindungi penghuni dan furnitur dari 99% sinar ultraviolet.</p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Portofolio dalam angka">
+      <div class="container">
+        <dl class="stats__grid">
+          <div class="stat"><dt>Proyek ditampilkan</dt><dd><span class="stat__num">${portfolio.length}</span></dd></div>
+          <div class="stat"><dt>Kota</dt><dd><span class="stat__num">${cities.size}</span> kota</dd></div>
+          <div class="stat"><dt>Jenis bangunan</dt><dd><span class="stat__num">${types.size}</span> kategori</dd></div>
+          <div class="stat"><dt>Tolak sinar UV</dt><dd><span class="stat__num">99%</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="proyek-title">
+      <div class="container">
+        <h2 id="proyek-title" class="sr-only">Daftar proyek</h2>
+        ${filterGroup('Saring berdasarkan seri kaca film', '[data-portfolio]', opts, 'proyek')}
+        <ul class="portfolio" data-portfolio>
+${portfolio.map((x) => `          <li class="project" data-tags="${tags(x)}">
+            <img src="${p.asset(`img/portfolio/${x.img}.webp`)}" width="232" height="${x.h}" loading="lazy" alt="${esc(x.name)}, ${esc(x.location)}">
+            <div class="project__body">
+              <h3 class="project__name">${esc(x.name)}</h3>
+              <p class="project__loc">${icon('pin')}${esc(x.location)} · ${esc(x.type)}</p>
+              <ul class="project__films" aria-label="Kaca film yang dipakai">${x.films.map((f) => `<li>${filmLabel[f]}</li>`).join('')}</ul>
+            </div>
+          </li>`).join('\n')}
+        </ul>
+        <p class="note">Proyek-proyek di atas memakai kaca film arsitektur V-KOOL dan iQUE by V-KOOL. Hubungi kami untuk melihat referensi proyek di Surabaya dan Jawa Timur.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2 class="h2">Punya proyek gedung atau rumah?</h2>
+            <p>Kirim foto jendela dan lokasi Anda. Tim kami bantu survei, rekomendasi film, dan estimasi biaya.</p>
+          </div>
+          <div class="cta-band__actions">
+            <a class="btn btn--wa btn--lg" href="${wa('Halo, saya ingin konsultasi kaca film untuk proyek gedung/rumah. Lokasi saya di ')}" ${ext} data-wa-source="portofolio-cta">${icon('wa')}Konsultasi proyek</a>
+            <a class="btn btn--ghost btn--lg" href="${p.page('kaca-film-arsitektur')}">Kaca film gedung</a>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  return shell({
+    depth,
+    current: 'portofolio',
+    path: 'portfolio/',
+    title: 'Portofolio Kaca Film Gedung V-KOOL | V-KOOL Surabaya',
+    description: `${portfolio.length} proyek kaca film gedung V-KOOL & iQUE: hotel, apartemen, perkantoran, dan gedung publik. Konsultasi proyek di V-KOOL Kedungsari Surabaya.`,
+    jsonld: [breadcrumbLd([['Portofolio', 'portfolio/']])],
+    main,
+  });
+}
+
+/* ---------- page: blog ---------- */
+function blogIndexPage() {
+  const depth = 1;
+  const [first, ...rest] = posts;
+  const opts = [['all', 'Semua'], ['kaca-film', 'Kaca film'], ['ppf', 'PPF'], ['coating', 'Coating']];
+  const main = `    ${breadcrumb(depth, [['Blog', '']])}
+
+    <section class="page-hero page-hero--compact" aria-labelledby="page-title">
+      <div class="container">
+        <p class="kicker">Blog</p>
+        <h1 id="page-title" class="display">Tips &amp; panduan perawatan mobil</h1>
+        <p class="lead">Seputar kaca film, PPF, dan coating: cara memilih, manfaat, dan perawatannya.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="artikel-title">
+      <div class="container">
+        <h2 id="artikel-title" class="sr-only">Artikel terbaru</h2>
+        <ul class="posts posts--featured">
+          ${blogCard(first, depth, { featured: true, h: 'h3' })}
+        </ul>
+        ${filterGroup('Saring berdasarkan topik', '[data-posts]', opts, 'artikel')}
+        <ul class="posts" data-posts>
+          ${rest.map((x) => blogCard(x, depth)).join('\n          ')}
+        </ul>
+      </div>
+    </section>
+
+    ${ctaBand(depth, 'blog', 'Ada pertanyaan soal mobil Anda?', 'Tanya langsung ke tim kami via WhatsApp. Gratis, tanpa kewajiban.')}`;
+
+  return shell({
+    depth,
+    current: 'blog',
+    path: 'blog/',
+    title: 'Blog: Tips Kaca Film, PPF & Coating | V-KOOL Surabaya',
+    description: 'Artikel dan panduan seputar kaca film mobil & gedung, paint protection film (PPF), dan coating dari V-KOOL Kedungsari Surabaya.',
+    jsonld: [
+      { '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog V-KOOL Kedungsari', url: `${site.url}/blog/`, blogPost: posts.map((x) => ({ '@type': 'BlogPosting', headline: x.title, url: `${site.url}/${x.slug}/`, datePublished: x.date })) },
+      breadcrumbLd([['Blog', 'blog/']]),
+    ],
+    main,
+  });
+}
+
+const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+function articlePage(x) {
+  const depth = 1;
+  const p = P(depth);
+  // Link internal root-relative → relatif; heading H2 diberi id untuk daftar isi
+  const toc = [];
+  let html = x.html
+    .replace(/href="\/([^"]*)"/g, (_, rest) => `href="../${rest}"`)
+    .replace(/<h2>(.*?)<\/h2>/g, (_, t) => {
+      let id = slugify(t) || `bagian-${toc.length + 1}`;
+      if (toc.some((y) => y.id === id)) id += `-${toc.length}`;
+      toc.push({ id, text: t.replace(/<[^>]+>/g, '') });
+      return `<h2 id="${id}">${t}</h2>`;
+    });
+  const [svcSlug, svcLabel] = topicPage[x.topic];
+  const related = [...posts.filter((y) => y.slug !== x.slug && y.topic === x.topic), ...posts.filter((y) => y.slug !== x.slug && y.topic !== x.topic)].slice(0, 3);
+  const url = `${site.url}/${x.slug}/`;
+  const tocBlock = toc.length >= 2 ? `<nav class="toc" aria-labelledby="toc-title">
+              <h2 id="toc-title" class="toc__title">Daftar isi</h2>
+              <ol>
+${toc.map((t) => `                <li><a href="#${t.id}">${esc(t.text)}</a></li>`).join('\n')}
+              </ol>
+            </nav>` : '';
+  const ctaBox = `<div class="aside-cta">
+              <p class="aside-cta__title">Konsultasi gratis</p>
+              <p>Tanya rekomendasi dan harga ${topicLabel[x.topic].toLowerCase()} untuk mobil Anda.</p>
+              <a class="btn btn--wa btn--block" href="${wa(`Halo, saya baru membaca artikel "${x.title}" dan ingin konsultasi.`)}" ${ext} data-wa-source="artikel-${x.topic}">${icon('wa')}Chat WhatsApp</a>
+              <a class="link-arrow" href="${p.page(svcSlug)}">${svcLabel}</a>
+            </div>`;
+
+  const main = `    ${breadcrumb(depth, [['Blog', p.page('blog')], [esc(x.title.length > 48 ? `${x.title.slice(0, 46)}…` : x.title), '']])}
+
+    <article class="article" aria-labelledby="p-title">
+      <header class="container article__head">
+        <p class="post-card__meta"><span class="tag tag--${x.topic}">${topicLabel[x.topic]}</span><time datetime="${x.date}">${dateID(x.date)}</time><span>${readMin(x.words)} menit baca</span></p>
+        <h1 id="p-title" class="article__title">${nb(esc(x.title))}</h1>
+        <p class="lead">${esc(x.excerpt)}</p>
+      </header>
+${x.image ? `      <div class="container">
+        <img class="article__hero" src="${p.asset(`img/blog/${x.image}-1200.webp`)}" srcset="${p.asset(`img/blog/${x.image}-640.webp`)} 640w, ${p.asset(`img/blog/${x.image}-1200.webp`)} 1200w" sizes="(min-width: 1200px) 1136px, 100vw" width="1200" height="675" fetchpriority="high" alt="${esc(x.imageAlt && x.imageAlt.length > 12 ? x.imageAlt : '')}">
+      </div>` : ''}
+      <div class="container article__layout">
+        <div class="prose">
+          ${html}
+          <div class="article__end">
+            <p class="article__share">Bermanfaat? <a href="https://wa.me/?text=${encodeURIComponent(`${x.title} ${url}`)}" ${ext}>Bagikan lewat WhatsApp</a></p>
+          </div>
+        </div>
+        <aside class="article__aside" aria-label="Navigasi artikel">
+          ${tocBlock}
+          ${ctaBox}
+        </aside>
+      </div>
+    </article>
+
+    <section class="section section--raised" aria-labelledby="terkait-title">
+      <div class="container">
+        <header class="section__head section__head--split">
+          <div>
+            <p class="kicker">Baca juga</p>
+            <h2 id="terkait-title" class="h2">Artikel terkait</h2>
+          </div>
+          <a class="link-arrow" href="${p.page('blog')}">Semua artikel</a>
+        </header>
+        <ul class="posts">
+          ${related.map((y) => blogCard(y, depth)).join('\n          ')}
+        </ul>
+      </div>
+    </section>`;
+
+  return shell({
+    depth,
+    current: 'blog',
+    path: `${x.slug}/`,
+    title: `${x.title} | V-KOOL Surabaya`.length <= 60 ? `${x.title} | V-KOOL Surabaya` : x.title,
+    description: x.excerpt,
+    image: x.image ? `assets/img/blog/${x.image}-1200.webp` : undefined,
+    jsonld: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: x.title,
+        description: x.excerpt,
+        datePublished: x.date,
+        dateModified: x.modified,
+        mainEntityOfPage: url,
+        ...(x.image ? { image: `${site.url}/assets/img/blog/${x.image}-1200.webp` } : {}),
+        author: { '@type': 'Organization', name: `${site.name} Surabaya`, url: site.url },
+        publisher: { '@type': 'Organization', name: `${site.name} Surabaya`, logo: { '@type': 'ImageObject', url: `${site.url}/assets/img/logo-vkool-kedungsari.png` } },
+      },
+      breadcrumbLd([['Blog', 'blog/'], [x.title, `${x.slug}/`]]),
+    ],
+    waText: `Halo, saya ingin konsultasi ${topicLabel[x.topic].toLowerCase()}.`,
+    main,
+  });
+}
+
 /* ---------- write ---------- */
+const sitemapUrls = [];
 const out = (rel, html) => {
+  if (rel.endsWith('index.html')) sitemapUrls.push(rel.replace(/index\.html$/, ''));
   const file = join(ROOT, rel);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -1019,6 +1409,20 @@ services.forEach((x) => out(`${x.slug}/index.html`, servicePage(x)));
 out('diamond/index.html', diamondPage());
 out('produk/index.html', produkPage());
 out('contact/index.html', contactPage());
+out('tentang/index.html', tentangPage());
+out('portfolio/index.html', portfolioPage());
+out('blog/index.html', blogIndexPage());
+posts.forEach((x) => out(`${x.slug}/index.html`, articlePage(x)));
+
+/* Sitemap & robots */
+const lastmod = new Map(posts.map((x) => [`${x.slug}/`, x.modified]));
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${['', ...sitemapUrls].map((u) => `  <url><loc>${site.url}/${u}</loc>${lastmod.has(u) ? `<lastmod>${lastmod.get(u)}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+console.log('✓ sitemap.xml, robots.txt');
 
 /* Sinkronkan blok bersama di beranda */
 const homeFile = join(ROOT, 'index.html');
@@ -1029,6 +1433,7 @@ const blocks = {
   quickbar: quickbar(),
   sprite,
   products: productGrid(0, 'h3'),
+  blog: latestPosts(0),
 };
 for (const [name, html] of Object.entries(blocks)) {
   const re = new RegExp(`(<!-- build:${name} -->)[\\s\\S]*?(<!-- /build:${name} -->)`);
