@@ -1,97 +1,231 @@
 /* V-KOOL Kedungsari — progressive enhancement.
-   Halaman tetap berfungsi penuh tanpa JavaScript; skrip ini hanya menambah kenyamanan. */
+   Semua konten & tautan berfungsi tanpa JavaScript; skrip ini menambah kenyamanan dan gerak ringan. */
 (() => {
   'use strict';
   const WA_NUMBER = '6281326527770';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage diblokir: abaikan */ } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage diblokir */ } },
+  };
+  const track = (event, params) => {
+    if (typeof window.gtag === 'function') window.gtag('event', event, params);
+    else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event, ...params });
   };
 
-  /* Pengumuman promo (bisa ditutup) */
+  /* Pengumuman promo */
   const announce = $('[data-announce]');
   const promoId = announce?.dataset.announce || 'promo';
   if (announce && store.get('announce-dismissed') !== promoId) {
     announce.hidden = false;
-    $('[data-announce-close]', announce)?.addEventListener('click', () => {
-      announce.hidden = true;
-      store.set('announce-dismissed', promoId);
-    });
+    $('[data-announce-close]', announce)?.addEventListener('click', () => { announce.hidden = true; store.set('announce-dismissed', promoId); });
   }
 
-  /* Header: garis bawah saat discroll */
+  /* Header: solid setelah scroll, sembunyi saat scroll turun, muncul saat scroll naik */
   const header = $('[data-header]');
-  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  let lastY = window.scrollY;
+  let ticking = false;
+  const navOpen = () => $('[data-nav-toggle]')?.getAttribute('aria-expanded') === 'true';
+  const onScroll = () => {
+    const y = window.scrollY;
+    header?.classList.toggle('is-scrolled', y > 24);
+    if (header && !navOpen()) header.classList.toggle('is-hidden', y > 320 && y > lastY + 4);
+    if (y < lastY - 4) header?.classList.remove('is-hidden');
+    lastY = y;
+    const bar = $('[data-progress]');
+    if (bar) {
+      const art = $('[data-article]');
+      const r = art.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      bar.style.setProperty('--p', p.toFixed(3));
+    }
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
 
-  /* Menu mobile: disclosure yang aksesibel */
+  /* Menu mobile */
   const toggle = $('[data-nav-toggle]');
   const menu = $('[data-nav-menu]');
   const setMenu = (open) => {
     toggle.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('is-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) header?.classList.remove('is-hidden');
   };
   if (toggle && menu) {
-    toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+    toggle.addEventListener('click', () => setMenu(!navOpen()));
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
-    });
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navOpen()) { setMenu(false); toggle.focus(); } });
+    window.matchMedia('(min-width: 1080px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
   }
 
-  /* Filter generik: <div class="filter" data-filter-group="[selector daftar]">.
-     Item cocok bila data-tags/data-tone memuat nilai filter, atau bertanda "all". */
-  $$('.filter').forEach((group) => {
-    const list = $(group.dataset.filterGroup || '[data-products]');
+  /* Video hero: hanya bila tidak reduced-motion / Save-Data / koneksi lambat */
+  const video = $('[data-hero-video]');
+  const pauseBtn = $('[data-hero-pause]');
+  const conn = navigator.connection || {};
+  const allowVideo = video && !reduced && !conn.saveData && !/(^|-)2g$/.test(conn.effectiveType || '');
+  if (allowVideo) {
+    const start = () => {
+      $$('source[data-src]', video).forEach((s) => { s.src = s.dataset.src; });
+      video.load();
+      video.addEventListener('playing', () => { video.classList.add('is-playing'); if (pauseBtn) pauseBtn.hidden = false; }, { once: true });
+      video.play().catch(() => {});
+    };
+    if (document.readyState === 'complete') setTimeout(start, 300);
+    else window.addEventListener('load', () => setTimeout(start, 300), { once: true });
+    pauseBtn?.addEventListener('click', () => {
+      const playing = pauseBtn.getAttribute('aria-pressed') === 'false';
+      if (playing) { video.pause(); pauseBtn.setAttribute('aria-pressed', 'true'); pauseBtn.querySelector('[data-label]').textContent = 'Putar video'; }
+      else { video.play(); pauseBtn.setAttribute('aria-pressed', 'false'); pauseBtn.querySelector('[data-label]').textContent = 'Jeda video'; }
+    });
+    new IntersectionObserver(([en]) => {
+      if (pauseBtn?.getAttribute('aria-pressed') === 'true') return;
+      if (en.isIntersecting) video.play().catch(() => {}); else video.pause();
+    }).observe(video);
+  }
+
+  /* Filter generik */
+  $$('.filter[data-filter-group]').forEach((group) => {
+    const list = $(group.dataset.filterGroup);
     if (!list) return;
     const items = [...list.children];
     const status = group.nextElementSibling?.matches('[data-filter-status]') ? group.nextElementSibling : null;
-    const noun = group.dataset.noun || 'produk';
-    $$('[data-filter]', group).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const f = btn.dataset.filter;
-        $$('[data-filter]', group).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        let shown = 0;
-        items.forEach((it) => {
-          const tags = (it.dataset.tags || it.dataset.tone || '').split(' ');
-          const match = f === 'all' || tags.includes(f) || tags.includes('all');
-          it.hidden = !match;
-          if (match) shown += 1;
-        });
-        if (status) status.textContent = `Menampilkan ${shown} ${noun}`;
+    const noun = group.dataset.noun || 'item';
+    $$('[data-filter]', group).forEach((btn) => btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      $$('[data-filter]', group).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      items.forEach((it) => {
+        const tags = (it.dataset.tags || '').split(' ');
+        const match = f === 'all' || tags.includes(f) || tags.includes('all');
+        it.hidden = !match;
+        if (match) shown += 1;
       });
+      if (status) status.textContent = `Menampilkan ${shown} ${noun}`;
+      list.scrollTo?.({ left: 0, behavior: reduced ? 'auto' : 'smooth' });
+      list.dispatchEvent(new Event('scroll'));
+    }));
+  });
+
+  /* Rail: tombol prev/next */
+  $$('[data-rail]').forEach((rail) => {
+    const track = $('[data-rail-track]', rail);
+    const prev = $('[data-rail-prev]', rail);
+    const next = $('[data-rail-next]', rail);
+    if (!track) return;
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= max;
+    };
+    const step = () => (track.firstElementChild?.getBoundingClientRect().width || 300) + 16;
+    prev?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: reduced ? 'auto' : 'smooth' }));
+    next?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: reduced ? 'auto' : 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
+  /* Reveal + animasi saat terlihat (sekali) */
+  const revealSel = '.sec-head, .feature, .pcard, .post, .project, .step, .quote, .award, .svc, .shot, .stat, .channel, .gauge, .coat-compare li, .cta-panel';
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('is-in');
+      $$('[data-count]', en.target).concat(en.target.matches('[data-count]') ? [en.target] : []).forEach(countUp);
+      io.unobserve(en.target);
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: .05 }) : null;
+  if (io && !reduced) {
+    $$(revealSel).forEach((el) => {
+      if (el.closest('.hero')) return;
+      const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+      el.style.setProperty('--i', Math.min(sib, 6));
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+  }
+  $$('[data-animate], [data-count]').forEach((el) => { if (io && !reduced) io.observe(el); else el.classList.add('is-in'); });
+
+  function countUp(el) {
+    if (el.dataset.counted) return;
+    el.dataset.counted = '1';
+    const target = parseFloat(el.dataset.count);
+    const dec = (el.dataset.count.split('.')[1] || '').length;
+    if (reduced) return;
+    const dur = 1200; const t0 = performance.now();
+    const fmt = (v) => v.toFixed(dec).replace('.', ',');
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(target * e);
+      if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(target);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* Simulator dengan/tanpa film */
+  $$('[data-sim]').forEach((fig) => {
+    const range = $('input[type="range"]', fig);
+    const stage = $('.sim__stage', fig);
+    const set = () => stage.style.setProperty('--pos', `${range.value}%`);
+    range.addEventListener('input', set);
+    set();
+  });
+
+  /* Tabel yang bisa diurutkan */
+  $$('table[data-sortable]').forEach((table) => {
+    const tbody = table.tBodies[0];
+    const live = $('[data-sort-status]');
+    $$('[data-sort]', table).forEach((btn) => btn.addEventListener('click', () => {
+      const th = btn.closest('th');
+      const col = Number(btn.dataset.sort);
+      const dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
+      $$('th[aria-sort]', table).forEach((h) => h.setAttribute('aria-sort', 'none'));
+      th.setAttribute('aria-sort', dir);
+      [...tbody.rows].sort((a, b) => {
+        const va = Number(a.cells[col].dataset.v); const vb = Number(b.cells[col].dataset.v);
+        return dir === 'ascending' ? va - vb : vb - va;
+      }).forEach((r) => tbody.appendChild(r));
+      if (live) live.textContent = `Diurutkan menurut ${btn.textContent.trim()}, ${dir === 'ascending' ? 'terkecil ke terbesar' : 'terbesar ke terkecil'}`;
+    }));
+  });
+
+  /* Peta Google: dimuat hanya saat diminta */
+  $$('[data-map]').forEach((map) => {
+    $('[data-map-load]', map)?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = map.dataset.src;
+      iframe.title = 'Peta lokasi V-KOOL Kedungsari';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      map.replaceChildren(iframe);
+      iframe.focus();
     });
   });
 
-  /* Form → pesan WhatsApp (tanpa backend, tanpa data tersimpan) */
+  /* Form → WhatsApp */
   const form = $('[data-wa-form]');
-  /* Prefill dari halaman layanan: /contact/?layanan=ppf */
   const pre = new URLSearchParams(location.search).get('layanan');
   const sel = form?.elements.layanan;
   if (pre && sel && [...sel.options].some((o) => o.value === pre)) sel.value = pre;
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const nama = form.nama.value.trim();
+    const val = (n) => (form.elements[n]?.value || '').trim();
+    const nama = val('nama');
     const err = $('#f-nama-err');
     if (!nama) {
       form.nama.setAttribute('aria-invalid', 'true');
       form.nama.setAttribute('aria-describedby', 'f-nama-err');
-      err.hidden = false;
-      form.nama.focus();
+      err.hidden = false; form.nama.focus();
       return;
     }
-    form.nama.removeAttribute('aria-invalid');
-    err.hidden = true;
-    const val = (name) => (form.elements[name]?.value || '').trim();
-    const tanggal = val('tanggal')
-      ? new Date(`${val('tanggal')}T00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-      : '';
+    form.nama.removeAttribute('aria-invalid'); err.hidden = true;
     const layanan = form.elements.layanan?.selectedOptions[0]?.text || val('layanan');
+    const tanggal = val('tanggal') ? new Date(`${val('tanggal')}T00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const lines = [
       `Halo V-KOOL Kedungsari, saya ${nama}.`,
       `Saya ingin minta penawaran: ${layanan}.`,
@@ -104,70 +238,22 @@
     track('wa_click', { source: 'form', service: layanan, product: val('produk') });
     window.open(`https://wa.me/${to}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
   });
-
-  /* Analytics hook: kirim event klik WhatsApp ke GA4/GTM bila terpasang */
-  function track(event, params) {
-    if (typeof window.gtag === 'function') window.gtag('event', event, params);
-    else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event, ...params });
-  }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-wa-source]');
     if (a) track('wa_click', { source: a.dataset.waSource });
   });
 
-  /* Reveal saat discroll (dihormati: prefers-reduced-motion) */
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const items = $$('.section__head, .service, .product, .step, .review, .promo, .combo, .about__media, .feature-grid li, .mini-product, .channel, .tier, .cta-band, .post-card, .project, .award');
-    items.forEach((el) => el.classList.add('reveal'));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    items.forEach((el) => io.observe(el));
-  }
-
-  /* Slider pembanding dengan/tanpa kaca film */
-  $$('[data-compare]').forEach((fig) => {
-    const range = $('[data-compare-range]', fig);
-    const stage = $('.compare-view__stage', fig);
-    const set = () => stage.style.setProperty('--pos', `${range.value}%`);
-    range.addEventListener('input', set);
-    set();
-  });
-
-  /* Tabel yang bisa diurutkan */
-  $$('table[data-sortable]').forEach((table) => {
-    const tbody = table.tBodies[0];
-    const live = $('[data-sort-status]');
-    $$('[data-sort]', table).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const th = btn.closest('th');
-        const col = Number(btn.dataset.sort);
-        const dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
-        $$('th[aria-sort]', table).forEach((h) => h.setAttribute('aria-sort', 'none'));
-        th.setAttribute('aria-sort', dir);
-        const rows = [...tbody.rows].sort((a, b) => {
-          const va = Number(a.cells[col].dataset.v);
-          const vb = Number(b.cells[col].dataset.v);
-          return dir === 'ascending' ? va - vb : vb - va;
-        });
-        rows.forEach((r) => tbody.appendChild(r));
-        if (live) live.textContent = `Diurutkan menurut ${btn.textContent.trim()}, ${dir === 'ascending' ? 'terkecil ke terbesar' : 'terbesar ke terkecil'}`;
+  /* Daftar isi artikel: tandai bagian aktif */
+  const tocLinks = $$('.toc a');
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const tocObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        tocLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${en.target.id}`));
       });
-    });
-  });
-
-  /* Peta Google dimuat hanya saat diminta (hemat data & privasi) */
-  $$('[data-map]').forEach((map) => {
-    $('[data-map-load]', map)?.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
-      iframe.src = map.dataset.src;
-      iframe.title = 'Peta lokasi V-KOOL Kedungsari';
-      iframe.loading = 'lazy';
-      iframe.referrerPolicy = 'no-referrer-when-downgrade';
-      map.replaceChildren(iframe);
-      iframe.focus();
-    });
-  });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    tocLinks.forEach((a) => { const h = document.getElementById(a.getAttribute('href').slice(1)); if (h) tocObserver.observe(h); });
+  }
 
   const y = $('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
