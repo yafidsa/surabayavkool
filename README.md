@@ -20,7 +20,7 @@ Redesain [surabaya-vkool.com](https://surabaya-vkool.com/) berdasarkan audit UI/
 | `/blog/` + 20 artikel | Semua artikel dari situs lama dimigrasi ke URL yang sama; filter topik, daftar isi, artikel terkait |
 | `/contact/` | Saluran kontak, form → WhatsApp (pilih marketing & tanggal datang), alamat, peta on-demand |
 
-URL semua halaman dan artikel sama dengan situs lama, jadi peringkat SEO tidak hilang. URL lama lain diarahkan lewat `_redirects` (301).
+URL semua halaman dan artikel sama dengan situs lama, jadi peringkat SEO tidak hilang. URL lama lain diarahkan lewat `redirects` di `vercel.json` (301/308).
 
 ## Cara kerja
 
@@ -36,7 +36,9 @@ index.html            Beranda (bagian di antara <!-- build:x --> diisi otomatis)
 assets/css/styles.css Design tokens + komponen
 assets/js/main.js     Progressive enhancement (menu, filter, sortir tabel, slider, form → WA, peta)
 assets/img/           Gambar WebP responsif
-_redirects            301 dari URL lama
+vercel.json           Konfigurasi Vercel: build, redirect 301 URL lama, header keamanan & cache
+.vercelignore         File yang tidak di-upload ke Vercel
+404.html              Halaman 404 (dibuat oleh build)
 sitemap.xml, robots.txt  Dibuat otomatis oleh build
 ```
 
@@ -74,3 +76,20 @@ lalu buka http://localhost:8000.
 ## Perlu dikonfirmasi sebelum live
 
 Jam operasional, detail dan periode promo, garansi resmi, rating Google, spesifikasi Diamond Series, dan lisensi foto stok. Lihat bagian akhir `docs/AUDIT.md`.
+
+## Deploy ke Vercel
+
+1. Buka [vercel.com/new](https://vercel.com/new), login dengan GitHub, lalu pilih **Import** pada repo `yafidsa/surabayavkool`.
+2. Biarkan semua pengaturan default. `vercel.json` sudah mengatur semuanya: Framework Preset **Other**, build `node scripts/build.mjs`, output folder root.
+3. Klik **Deploy**. Situs akan tersedia di `https://<nama-proyek>.vercel.app`.
+4. **Domain:** di Project → Settings → Domains, tambahkan `surabaya-vkool.com` dan `www.surabaya-vkool.com`, lalu ubah DNS di registrar domain sesuai petunjuk Vercel. Lakukan ini setelah situs dicek, karena langkah ini menggantikan situs WordPress yang sekarang.
+
+Setiap push ke branch production (default `main`) otomatis di-deploy. Branch lain mendapat URL preview sendiri.
+
+Yang diatur `vercel.json`:
+- URL selalu berakhiran `/` (sama dengan canonical), dan `/x.html` serta `/index.html` dialihkan ke URL bersih.
+- Redirect permanen: `/penghargaan/` → `/tentang/#penghargaan`, `/blog-posts/` dan `/feed/` → `/blog/`, `/promo-vkool-surabaya/` → `/#promo`.
+- `scripts/`, `data/`, dan `docs/` dihapus dari output setelah build, sehingga tidak bisa diakses publik.
+- Header keamanan (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), cache gambar 30 hari, serta CSS/JS 1 jam.
+
+Setelah domain aktif, daftarkan `https://surabaya-vkool.com/sitemap.xml` di Google Search Console.

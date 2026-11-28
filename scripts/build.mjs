@@ -35,6 +35,8 @@ const byDarkness = [...products].sort((a, b) => b.specs.vlt - a.specs.vlt);
 
 /** Path helper: depth 0 = root, 1 = /slug/ */
 const P = (depth) => {
+  // depth 'abs' = path absolut dari root (untuk 404.html yang bisa tampil di URL mana pun)
+  if (depth === 'abs') return { asset: (p) => `/assets/${p}`, home: (hash = '') => `/${hash}`, page: (slug) => `/${slug}/` };
   const up = depth ? '../' : '';
   return {
     asset: (p) => `${up}assets/${p}`,
@@ -1394,6 +1396,34 @@ ${x.image ? `      <div class="container">
   });
 }
 
+/* ---------- page: 404 ---------- */
+function notFoundPage() {
+  const depth = 'abs';
+  const p = P(depth);
+  const main = `    <section class="page-hero" aria-labelledby="page-title">
+      <div class="container">
+        <p class="kicker">Error 404</p>
+        <h1 id="page-title" class="display">Halaman tidak ditemukan</h1>
+        <p class="lead">Halaman yang Anda cari mungkin sudah dipindah. Coba salah satu tautan di bawah, atau tanya langsung ke tim kami.</p>
+        <div class="hero__actions">
+          <a class="btn btn--wa btn--lg" href="${wa('Halo V-KOOL Kedungsari, saya ingin konsultasi.')}" ${ext} data-wa-source="404">${icon('wa')}Chat WhatsApp</a>
+          <a class="btn btn--ghost btn--lg" href="${p.home()}">Ke beranda</a>
+        </div>
+      </div>
+    </section>
+    <section class="section section--tight" aria-label="Tautan populer">
+      <div class="container">
+        <ul class="svc-links">
+          <li><a class="svc-link" href="${p.page('produk')}"><span class="svc-link__name">Produk kaca film</span><span class="svc-link__meta">Bandingkan semua seri</span></a></li>
+          <li><a class="svc-link" href="${p.page('blog')}"><span class="svc-link__name">Blog</span><span class="svc-link__meta">${posts.length} artikel</span></a></li>
+          <li><a class="svc-link" href="${p.page('contact')}"><span class="svc-link__name">Kontak &amp; lokasi</span><span class="svc-link__meta">Jl. Kedungsari No.105</span></a></li>
+        </ul>
+      </div>
+    </section>`;
+  return shell({ depth, path: '404', title: 'Halaman tidak ditemukan | V-KOOL Surabaya', description: 'Halaman tidak ditemukan.', main })
+    .replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n  <link rel="canonical"');
+}
+
 /* ---------- write ---------- */
 const sitemapUrls = [];
 const out = (rel, html) => {
@@ -1413,6 +1443,7 @@ out('tentang/index.html', tentangPage());
 out('portfolio/index.html', portfolioPage());
 out('blog/index.html', blogIndexPage());
 posts.forEach((x) => out(`${x.slug}/index.html`, articlePage(x)));
+out('404.html', notFoundPage());
 
 /* Sitemap & robots */
 const lastmod = new Map(posts.map((x) => [`${x.slug}/`, x.modified]));
