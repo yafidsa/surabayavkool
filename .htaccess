@@ -1,0 +1,64 @@
+# Dibuat otomatis oleh scripts/build.mjs. Jangan diedit manual.
+# Untuk hosting Apache/LiteSpeed (Hostinger, Dewaweb, Rumahweb, cPanel/hPanel).
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Paksa HTTPS dan domain utama tanpa www (surabaya-vkool.com)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\.surabaya-vkool\.com(:[0-9]+)?$ [NC]
+RewriteRule ^ https://surabaya-vkool.com%{REQUEST_URI} [R=301,L]
+
+# File sumber tidak boleh diakses publik (jika ikut ter-upload)
+RewriteRule ^(scripts|data|docs|node_modules)(/|$) - [R=404,L]
+
+# /index.html dan /x/index.html → URL bersih
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# URL lama WordPress → halaman baru
+RewriteRule ^penghargaan/?$ /tentang/#penghargaan [R=301,L,NE]
+RewriteRule ^promo-vkool-surabaya/?$ /#promo [R=301,L,NE]
+RewriteRule ^blog-posts/?$ /blog/ [R=301,L,NE]
+RewriteRule ^feed/?$ /blog/ [R=301,L,NE]
+</IfModule>
+
+<FilesMatch "^(README\.md|vercel\.json|\.vercelignore|package(-lock)?\.json)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 30 days"
+  ExpiresByType video/webm "access plus 30 days"
+  ExpiresByType text/css "access plus 1 hour"
+  ExpiresByType text/javascript "access plus 1 hour"
+  ExpiresByType application/javascript "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType video/webm .webm
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>
