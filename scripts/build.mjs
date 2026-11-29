@@ -7,7 +7,7 @@
  *
  * Jalankan: node scripts/build.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -1497,3 +1497,88 @@ ${sitemapUrls.map((u) => `  <url><loc>${site.url}/${u}</loc>${lastmod.has(u) ? `
 `);
 writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 console.log('✓ sitemap.xml, robots.txt');
+
+/* .htaccess untuk shared hosting Apache/LiteSpeed (Hostinger, Dewaweb, Rumahweb).
+   Daftar redirect diambil dari vercel.json supaya hanya ada satu sumber. */
+const vercel = read('vercel.json');
+const host = new URL(site.url).host;
+const hostRe = host.replace(/\./g, '\\.');
+const redirectRules = vercel.redirects.map((r) => {
+  const src = r.source.replace(/^\/|\/$/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return `RewriteRule ^${src}/?$ ${r.destination} [R=301,L,NE]`;
+}).join('\n');
+writeFileSync(join(ROOT, '.htaccess'), `# Dibuat otomatis oleh scripts/build.mjs. Jangan diedit manual.
+# Untuk hosting Apache/LiteSpeed (Hostinger, Dewaweb, Rumahweb, cPanel/hPanel).
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Paksa HTTPS dan domain utama tanpa www (${host})
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\\.${hostRe}(:[0-9]+)?$ [NC]
+RewriteRule ^ https://${host}%{REQUEST_URI} [R=301,L]
+
+# File sumber tidak boleh diakses publik (jika ikut ter-upload)
+RewriteRule ^(scripts|data|docs|node_modules)(/|$) - [R=404,L]
+
+# /index.html dan /x/index.html → URL bersih
+RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html[\\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# URL lama WordPress → halaman baru
+${redirectRules}
+</IfModule>
+
+<FilesMatch "^(README\\.md|vercel\\.json|\\.vercelignore|package(-lock)?\\.json)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 30 days"
+  ExpiresByType video/webm "access plus 30 days"
+  ExpiresByType text/css "access plus 1 hour"
+  ExpiresByType text/javascript "access plus 1 hour"
+  ExpiresByType application/javascript "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType video/webm .webm
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>
+`);
+console.log('✓ .htaccess');
+
+/* node scripts/build.mjs --dist → salin situs siap upload ke folder dist/ (tanpa file sumber) */
+if (process.argv.includes('--dist')) {
+  const DIST = join(ROOT, 'dist');
+  rmSync(DIST, { recursive: true, force: true });
+  const skip = new Set(['scripts', 'data', 'docs', 'dist', 'node_modules', '.git', 'README.md', 'vercel.json', '.vercelignore', '.gitignore']);
+  mkdirSync(DIST);
+  for (const name of readdirSync(ROOT)) {
+    if (!skip.has(name)) cpSync(join(ROOT, name), join(DIST, name), { recursive: true });
+  }
+  console.log('✓ dist/ siap di-upload ke public_html');
+}

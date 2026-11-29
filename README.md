@@ -98,3 +98,21 @@ Yang diatur `vercel.json`:
 - Header keamanan (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), cache gambar 30 hari, serta CSS/JS 1 jam.
 
 Setelah domain aktif, daftarkan `https://surabaya-vkool.com/sitemap.xml` di Google Search Console.
+
+## Deploy ke shared hosting (Hostinger, Dewaweb, Rumahweb)
+
+Situs ini berupa file statis (tanpa PHP/database), jadi bisa jalan di paket shared hosting paling dasar.
+
+```bash
+node scripts/build.mjs --dist
+```
+
+Perintah ini membuat folder `dist/` berisi file siap upload, tanpa `scripts/`, `data/`, `docs/`, dan file konfigurasi.
+
+1. Di hPanel/cPanel, buka **File Manager** → `public_html`. Hapus atau pindahkan file WordPress lama (backup dulu).
+2. Upload **isi** folder `dist/`, termasuk file tersembunyi `.htaccess`. Cara paling mudah: zip isi `dist/`, upload, lalu *Extract*.
+3. Aktifkan **SSL gratis** (Let's Encrypt/AutoSSL) di panel hosting. `.htaccess` otomatis memaksa HTTPS dan mengalihkan `www` ke domain utama.
+4. Arahkan domain ke hosting. Kalau domain dan hosting di penyedia yang sama, biasanya sudah otomatis. Kalau beda, ubah nameserver atau A record di registrar.
+5. Cek: `https://surabaya-vkool.com/produk` (harus dialihkan ke `/produk/`), `/penghargaan/` (→ `/tentang/#penghargaan`), dan halaman acak (→ 404).
+
+`.htaccess` dibuat otomatis oleh build dari daftar `redirects` di `vercel.json`, jadi daftar redirect cukup diubah di satu tempat. Isinya: paksa HTTPS + non-www, 301 untuk URL lama, `ErrorDocument 404`, header keamanan (nosniff, X-Frame-Options, Referrer-Policy, HSTS), cache 30 hari untuk gambar dan video, gzip, dan menutup akses ke file sumber. Sudah diuji di Apache 2.4 (Hostinger memakai LiteSpeed, yang membaca `.htaccess` yang sama).
